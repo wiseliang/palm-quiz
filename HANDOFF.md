@@ -60,3 +60,9 @@ Android WebView 加载同 HTTPS 源的内置 assets，通过 API 访问本机回
 - APK v2/v3 签名通过，证书 SHA-256：`5b32f0265d416ab2ffa4c22ae1c0f1228a6e8eb4073488802d2549c2419b0c43`，与旧 APK 相同；app.js、study.js、style.css、ui.js、diagrams.js 和字体已核对与源码一致。
 - APK SHA-256：`f1fadc7f96d1c072bc529540df3c20fe2b650957cbb069eba2d0529b5e7315cb`。
 - 源码仓库：<https://github.com/wiseliang/palm-quiz>（私有）。本版发布页：<https://github.com/wiseliang/palm-quiz/releases/tag/v0.8.0>。
+
+## v0.8.1 增量交接
+
+最近对话列表在 `server/chat-list.mjs` 读取关联题目与首条用户提问生成标题，兼容历史记录，不改写已保存会话。GET /chats 新增 subtitle，旧客户端仍可直接显示动态题干标题。读取列表检查共享权限，避免无权题库的题干出现在列表。前端增加题库/章节来源与三行题干布局。
+
+64 项自动测试、`scripts/chat-list-browser-test.mjs` 通过，覆盖旧会话、题目修改/删除、独立提问、课堂标题、用户隔离及320/412/768px。APK v0.8.1 / versionCode12，同签名构建；未进行真机测试。生产数据库备份保存在仓库外 `对话标题修复前_v0.8.0.sqlite`。
