@@ -1,7 +1,9 @@
+import {validateIllustration,illustrationSvg,validatePhotoRequest} from './illustrations.js';
 import {renderMathText} from './math.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kinds=new Set(['box','decision','tank','valve','gauge','pump','filter']);
 export function validateDiagram(value){
+ if(value?.type==='illustration')return validateIllustration(value);
  if(!value||!['flow','structure'].includes(value.type)||!Array.isArray(value.nodes)||!value.nodes.length||value.nodes.length>12||!Array.isArray(value.edges)||value.edges.length>24)throw Error('示意图结构无效');
  const label=(s,max)=>{if(typeof s!=='string'||!s.trim()||s.length>max)throw Error('示意图标签无效');return s.trim();};
  const nodes=value.nodes.map(n=>({id:label(n.id,40),label:label(n.label,40),kind:kinds.has(n.kind)?n.kind:'box'})),ids=new Set(nodes.map(n=>n.id));if(ids.size!==nodes.length)throw Error('示意图编号重复');
@@ -9,15 +11,16 @@ export function validateDiagram(value){
  return{type:value.type,title:label(value.title,100),nodes,edges,caption:typeof value.caption==='string'?value.caption.slice(0,500):''};
 }
 export function splitIllustratedReply(raw){
- const text=String(raw??''),parts=[];const re=/```diagram[ \t]*\r?\n/gi;let start=0,m,count=0;
+ const text=String(raw??''),parts=[];const re=/```(diagram|photo)[ \t]*\r?\n/gi;let start=0,m,count=0;
  while((m=re.exec(text))){if(m.index>start)parts.push({type:'text',text:text.slice(start,m.index)});const end=text.indexOf('```',re.lastIndex);if(end<0){parts.push({type:'pending'});start=text.length;break;}
-  const content=text.slice(re.lastIndex,end);try{if(++count>2||content.length>24000)throw Error('示意图数量或大小过多');parts.push({type:'diagram',diagram:validateDiagram(JSON.parse(content))});}catch{parts.push({type:'invalid'});}start=end+3;re.lastIndex=start;
+  const content=text.slice(re.lastIndex,end);try{if(++count>2||content.length>24000)throw Error('图片数量或大小过多');parts.push(m[1].toLowerCase()==='photo'?{type:'photo',photo:validatePhotoRequest(JSON.parse(content))}:{type:'diagram',diagram:validateDiagram(JSON.parse(content))});}catch{parts.push({type:'invalid'});}start=end+3;re.lastIndex=start;
  }
  if(start<text.length)parts.push({type:'text',text:text.slice(start)});return parts;
 }
 function lines(text,max=11){const output=[];for(const p of text.split('\n')){const chars=[...p];for(let i=0;i<chars.length;i+=max)output.push(chars.slice(i,i+max).join(''));}return output.slice(0,8);}
 function textBlock(text,x,y,max=11){const wrapped=lines(text,max);return `<text x="${x}" y="${y-(wrapped.length-1)*10}" text-anchor="middle" font-size="16" fill="#46352a">${wrapped.map((s,i)=>`<tspan x="${x}" dy="${i?20:0}">${esc(s)}</tspan>`).join('')}</text>`;}
 export function diagramSvg(input,identity='diagram'){
+ if(input?.type==='illustration')return illustrationSvg(input,identity);
  const d=validateDiagram(input),prefix='dg-'+String(identity).replace(/[^a-z0-9_-]/gi,'').slice(0,100),positions=new Map();let width,height;
  if(d.type==='structure'){width=Math.max(480,d.nodes.length*210+60);height=290;d.nodes.forEach((n,i)=>positions.set(n.id,{x:130+i*210,y:110}));}
  else{
@@ -46,6 +49,9 @@ export function diagramSvg(input,identity='diagram'){
  }).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title"><title id="${prefix}-title">${esc(d.title)}</title><defs><marker id="${prefix}-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#a37a5e"/></marker></defs>${edges}${nodes}</svg>`;
 }
-export function renderIllustratedReply(text,identity='diagram',complete=true){
- return splitIllustratedReply(text).map((part,i)=>part.type==='text'?`<span class="reply-text">${renderMathText(part.text,{complete})}</span>`:part.type==='diagram'?`<figure class="reply-diagram"><div class="diagram-heading"><strong>${esc(part.diagram.title)}</strong><button type="button" class="text-button" data-action="zoom-diagram">放大查看</button></div><div class="diagram-scroll ${part.diagram.type}">${diagramSvg(part.diagram,identity+'-'+i)}</div><figcaption>${esc(part.diagram.caption||'原理示意')}${part.diagram.type==='structure'?' · 可左右滑动':''}</figcaption></figure>`:`<p class="hint">${part.type==='pending'&&!complete?'示意图正在生成…':'示意图暂未完整生成，可继续追问重新绘制；文字说明已保留。'}</p>`).join('');
+export function renderIllustratedReply(text,identity='diagram',complete=true,media=[]){
+ let photoIndex=0;
+ return splitIllustratedReply(text).map((part,i)=>part.type==='text'?`<span class="reply-text">${renderMathText(part.text,{complete})}</span>`:part.type==='photo'?renderPhotoCard(part.photo,media[photoIndex++],complete):part.type==='diagram'?`<figure class="reply-diagram"><div class="diagram-heading"><strong>${esc(part.diagram.title)}</strong><button type="button" class="text-button" data-action="zoom-diagram">放大查看</button></div><div class="diagram-scroll ${part.diagram.type}">${diagramSvg(part.diagram,identity+'-'+i)}</div><figcaption>${part.diagram.type==='illustration'?'AI生成示意图 · 非现场照片。 ':''}${esc(part.diagram.caption||'原理示意')}${part.diagram.type==='structure'?' · 可左右滑动':''}</figcaption></figure>`:`<p class="hint">${part.type==='pending'&&!complete?'示意图正在生成…':'示意图暂未完整生成，可继续追问重新绘制；文字说明已保留。'}</p>`).join('');
 }
+
+function renderPhotoCard(photo,job,complete){const items=job?.items??[];return `<figure class="reply-photo"><div class="diagram-heading"><strong>${esc(photo.title)}</strong><span class="tag">现场/实物参考</span></div>${items.map(item=>`<button type="button" class="photo-open" data-action="zoom-photo" data-media="${esc(job.id)}" data-image="${esc(item.id)}" aria-label="放大照片"><img alt="${esc(item.title)}" data-photo="${esc(job.id+':'+item.id)}"><span class="photo-load-state">照片加载中…</span></button><figcaption><strong>${esc(item.title)}</strong><p>网络实物参考图，非你的现场；型号与布置可能不同。</p><p>作者：${esc(item.author)} · ${esc(item.license)}</p><a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">查看原始来源</a> · <a href="${esc(item.licenseUrl)}" target="_blank" rel="noopener noreferrer">图片许可</a></figcaption>`).join('')}${!items.length?`<div class="photo-status">${job?.status==='failed'?esc(job.error||'未找到合适的公开照片'):job?.status==='done'?'未找到合适的公开照片':complete&&!job?'本次未启动照片检索，请开启配图讲解并重新提问':'正在检索并加载公开照片，文字回答可先阅读。'}${job?.status==='failed'?`<button type="button" class="text-button" data-action="retry-photo" data-media="${esc(job.id)}">重试照片检索</button>`:''}</div>`:''}</figure>`;}

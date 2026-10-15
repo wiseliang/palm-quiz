@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.10.0）
+# 掌心刷题交接（当前 v0.11.0）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -121,3 +121,15 @@ KaTeX固定0.19.0，vendor中带ESM、CSS、字体和LICENSE。npm依赖用于�
 scripts/audit-math.mjs 只读SQLite，扫描现有题库与历史AI回答，输出检查报告/JSON；不做数据迁移。此次956题、7111字段、368含公式字段、581处公式/单位/化学技术表达，渲染失败0。另列5处疑似“土/±”或单位OCR问题，以及2处已有disputed原理/判分争议；未经原文件核实，不自动改数值或答案。报告含用户题库片段，只放outbox，不提交GitHub。该检查不是逐题科学正确性验证。
 
 70项自动测试通过；math-browser-test验证题干、选项、原答案/解析、背题、对话、离线字体、公式划词和增量生成，覆盖320/360/412/768px；划词、背题离线续背、配图回归通过。APK v0.10.0/versionCode15，同签名。未进行安卓真机验证。升级前数据库在线备份位于仓库外“数学公式显示升级前_v0.9.1.sqlite”。
+
+## v0.11.0：真实参考照片与自由绘制技术示意
+
+前端配图模式 auto/photo/illustration/diagram，按用户保存选择。`web/illustrations.js` 校验安全场景图并生成SVG，最多60元素，支持曲线/剖面/标注；兼容模型元素 kind/type。`web/diagrams.js` 保留旧图，新增照片卡片和来源许可；照片采用鉴权fetch后blob展示、退出撤销URL。Android打包新增illustrations.js，CSP仅增加blob图片。
+
+`server/chat-diagrams.mjs` 提供模式提示，不允许模型捏造照片URL或假称已识别检索图像。`chat-replies` 迁移visual_mode并纳入幂等校验。`server/chat-media.mjs` 新建chat_media表，回答完成后独立单工作器处理图片，重启时运行中任务转失败可重试。GET /api/chats/:id包含media，POST /api/chat-media/:id/retry，GET /api/chat-media/:id/:image均按会话及题库权限鉴权。图片文件0600，私有目录chat-media/；API不暴露缓存路径。
+
+`server/commons-photos.mjs` 使用undici 7.16.0，按PALM_MEDIA_PROXY/HTTPS_PROXY连接；限定commons.wikimedia.org和upload/thumb.wikimedia.org，下载上限6MB，超时/重定向和字节签名校验。筛选带作者与可复用许可的位图，来源信息来自真实API。可选systemd配置scripts/palm-quiz-media-proxy.conf，本机已安装至系统级服务drop-in。外部来源可能无合适图片或不可达，页面提供失败重试；参考照片不代表用户现场，也不是模型视觉识别结果。
+
+74项自动测试通过；visuals-browser-test覆盖配图模式、照片等待/失败/重试、鉴权图片、来源、放大、历史、草稿和320/360/412/768px。既有数学、划词、离线背题和流程配图回归通过。visuals-live-smoke使用隔离数据库与真实Codex/Commons，分别验证实物照片和50元素压力表结构示意，无生产用户改动。实物示例来源Natural gas pressure gauge.jpg（Commons），CC BY 4.0，作者Централизованный информационный портал Республики Башкортостан。APK 0.11.0/versionCode16，沿用签名；未连接安卓真机。
+
+上线前数据库在线备份位于仓库外掌心私有运维目录“实物照片与结构配图升级前_v0.10.0.sqlite”。生产数据、凭据、签名密钥、照片缓存不进GitHub。
