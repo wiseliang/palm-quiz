@@ -1,8 +1,20 @@
-# 掌心刷题 v0.9.0
+# 掌心刷题 v0.9.1
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.9.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.9.0)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.9.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.9.1)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.9.1：对话划词提问
+
+在对话文字上长按选词或用鼠标拖选，出现“划词提问 / 解释这段”工具条：
+
+- **划词提问**：将所选原文放到输入框上方，写下自己的问题再发送；可取消或重新选择，不会清空已有草稿。
+- **解释这段**：没有草稿时直接请求通俗解释与举例；已有问题时保留该问题，等待自己发送。
+- 引用最多1000字，引用与问题合计最多4000字。超过引用上限会显示截取提示，不静默丢弃问题。
+- 增量生成期间保留选区，选中时暂停改写该页对话显示，回答仍在后台继续；完成选词后恢复更新。生成期间也可先引用，待回答结束后继续发送。
+- 引用按当前会话隔离，请求失败恢复原问题和引用。草稿/未发送引用仅在当前页面会话内存中保存，刷新页面后不保留；发送后的引用随对话历史保存。
+
+浏览器刷新即可生效；安卓需安装新版内置页面。此功能兼容现有 v0.9.0 后端，不改API/数据库，不需要中断正在运行的解析或对话。桌面与触屏模拟验证通过，未进行安卓真机长按验证。
 
 ## v0.9.0：教材式知识大类
 
@@ -74,13 +86,15 @@ DATA_DIR="$PWD/data" PORT=4526 npm start
 
 ```bash
 npm test
+node scripts/quote-browser-test.mjs
+PALM_QUOTE_TOUCH=1 node scripts/quote-browser-test.mjs
 node scripts/textbook-browser-test.mjs
 node scripts/chapter-study-browser-test.mjs
 node scripts/memorize-browser-test.mjs
 node scripts/chat-diagrams-browser-test.mjs
 ```
 
-浏览器脚本使用隔离临时数据库与模拟 AI，需要 Playwright Core 和 Chrome；当前默认可执行文件 `/opt/google/chrome/chrome`。本版 66 项自动测试通过，新功能浏览器覆盖 320 / 360 / 412 / 768px。另有导入、模型设置、解析进度等浏览器脚本。
+浏览器脚本使用隔离临时数据库与模拟 AI，需要 Playwright Core 和 Chrome；当前默认可执行文件 `/opt/google/chrome/chrome`。本版 67 项自动测试通过，新功能浏览器覆盖 320 / 360 / 412 / 768px。另有导入、模型设置、解析进度等浏览器脚本。
 
 ```bash
 # 可选：使用真实 Codex，消耗一次模型请求；只创建临时测试题库。
@@ -91,13 +105,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.9.0 的 `versionCode=13`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.9.1 的 `versionCode=14`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.9.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.9.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 

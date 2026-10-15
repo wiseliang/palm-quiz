@@ -17,7 +17,7 @@ public class MainActivity extends Activity {
  private WebView web;
  private ValueCallback<Uri[]> chooser;
  private static final String HOST="wiseliang.cloud", PREFIX="/palm-quiz/";
- private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","app.js","diagrams.js","ui.js","study.js","brand.svg","fonts/Manrope-VF.ttf","style.css","import-template.csv"));
+ private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","app.js","diagrams.js","ui.js","study.js","quote.js","brand.svg","fonts/Manrope-VF.ttf","style.css","import-template.csv"));
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
