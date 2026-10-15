@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+import {mkdtemp,rm} from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createApp} from '../server/index.mjs';
+const dir=await mkdtemp(path.join(os.tmpdir(),'pq-ai-ui-'));const doc='数学练习\n哪个是偶数？甲3 乙4\n参考答案：第一题 B\n一年有几个月？\n请写出复习的作用。';
+const questions=[{type:'single',question:'哪个是偶数？',options:[{id:'A',text:'3'},{id:'B',text:'4'}],answer:['B'],chapter:'数学',answerSource:'original',sourceQuote:'参考答案：第一题 B'}, {type:'blank',question:'一年有几个月？',options:[],answer:['12'],answerSource:'ai',chapter:'常识'}, {type:'essay',question:'请写出复习的作用。',options:[],answer:[],answerSource:'missing',chapter:'学习方法'}];
+const s=createApp({dataDir:dir,adminPassword:'BrowserTest123!',ai:{listModels:async()=>[{model:process.env.QUIZ_MODEL||'test-default',displayName:'测试默认模型',isDefault:true,supportedReasoningEfforts:[{reasoningEffort:'low',description:'测试'}],defaultReasoningEffort:'low'}],ask:async p=>p.includes('从资料整理题库')?JSON.stringify({questions,complete:true}):JSON.stringify({answer:['B'],explanation:'这是测试解析，用于隔离的浏览器自动化环境。',knowledgePoints:[]})}});const listener=s.app.listen(0,'127.0.0.1');await new Promise(r=>listener.once('listening',r));
+const browser=await chromium.launch({executablePath:'/opt/google/chrome/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:412,height:915}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+try{
+ await page.goto('http://127.0.0.1:'+listener.address().port+'/');await page.locator('#username').fill('admin');await page.locator('#password').fill('BrowserTest123!');await page.locator('#login-form button').click();await page.getByText('今天，也进步一点。').waitFor();
+ await page.locator('[data-action=import]').click();assert.equal(await page.locator('#import-mode').inputValue(),'ai');await page.locator('[name=text]').fill(doc);await page.locator('[name=title]').fill('AI 智能导入测试');await page.locator('#import-form button.primary').click();await page.getByText('核对导入结果').waitFor({timeout:20000});assert.equal(await page.locator('[data-edit-candidate]').count(),3);await page.getByText('AI 补全答案',{exact:true}).waitFor();await page.getByText('缺少答案',{exact:true}).waitFor();
+ await page.locator('[data-edit-candidate="2"]').click();await page.locator('#candidate-form [name=answer]').fill('巩固记忆并发现薄弱点');await page.locator('#candidate-form button.primary').click();await page.getByText('用户填写答案',{exact:true}).waitFor();await page.locator('[name=confirmAiAnswers]').check();await page.locator('#commit-form button.primary').click();await page.getByText('AI 解析进度').waitFor();await page.getByText('3 /').count();
+ assert.equal(s.db.prepare('SELECT count(*) AS n FROM questions').get().n,3);const saved=JSON.parse(s.db.prepare("SELECT data FROM questions WHERE json_extract(data,'$.type')='essay'").get().data);assert.equal(saved.answerSource,'user');assert.deepEqual(errors,[]);console.log('AI 导入界面通过：默认智能导入、粘贴、后台进度、来源标记、缺答案表单补全、确认入库。');
+}catch(e){console.error(e);console.error(errors);await page.screenshot({path:'/tmp/palm-quiz-ai-ui-error.png',fullPage:true});process.exitCode=1;}finally{await browser.close();await new Promise(r=>listener.close(r));s.close();await rm(dir,{recursive:true,force:true});}

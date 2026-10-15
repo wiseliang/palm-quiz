@@ -1,0 +1,24 @@
+[Unit]
+Description=Palm Quiz private learning service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=codex
+Group=codex
+WorkingDirectory=/home/codex/workspace/projects/default/palm-quiz
+Environment=NODE_ENV=production
+Environment=PORT=4526
+Environment=DATA_DIR=/home/codex/.local/share/palm-quiz-data
+ExecStart=/opt/palm-node-v22.23.1/bin/node server/index.mjs
+Restart=on-failure
+RestartSec=4
+KillMode=control-group
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

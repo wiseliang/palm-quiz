@@ -1,0 +1,50 @@
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kinds=new Set(['box','decision','tank','valve','gauge','pump','filter']);
+export function validateDiagram(value){
+ if(!value||!['flow','structure'].includes(value.type)||!Array.isArray(value.nodes)||!value.nodes.length||value.nodes.length>12||!Array.isArray(value.edges)||value.edges.length>24)throw Error('示意图结构无效');
+ const label=(s,max)=>{if(typeof s!=='string'||!s.trim()||s.length>max)throw Error('示意图标签无效');return s.trim();};
+ const nodes=value.nodes.map(n=>({id:label(n.id,40),label:label(n.label,40),kind:kinds.has(n.kind)?n.kind:'box'})),ids=new Set(nodes.map(n=>n.id));if(ids.size!==nodes.length)throw Error('示意图编号重复');
+ const edges=value.edges.map(e=>{if(!ids.has(e.from)||!ids.has(e.to)||e.from===e.to)throw Error('示意图连接无效');return{from:e.from,to:e.to,label:e.label?label(e.label,40):''};});
+ return{type:value.type,title:label(value.title,100),nodes,edges,caption:typeof value.caption==='string'?value.caption.slice(0,500):''};
+}
+export function splitIllustratedReply(raw){
+ const text=String(raw??''),parts=[];const re=/```diagram[ \t]*\r?\n/gi;let start=0,m,count=0;
+ while((m=re.exec(text))){if(m.index>start)parts.push({type:'text',text:text.slice(start,m.index)});const end=text.indexOf('```',re.lastIndex);if(end<0){parts.push({type:'pending'});start=text.length;break;}
+  const content=text.slice(re.lastIndex,end);try{if(++count>2||content.length>24000)throw Error('示意图数量或大小过多');parts.push({type:'diagram',diagram:validateDiagram(JSON.parse(content))});}catch{parts.push({type:'invalid'});}start=end+3;re.lastIndex=start;
+ }
+ if(start<text.length)parts.push({type:'text',text:text.slice(start)});return parts;
+}
+function lines(text,max=11){const output=[];for(const p of text.split('\n')){const chars=[...p];for(let i=0;i<chars.length;i+=max)output.push(chars.slice(i,i+max).join(''));}return output.slice(0,8);}
+function textBlock(text,x,y,max=11){const wrapped=lines(text,max);return `<text x="${x}" y="${y-(wrapped.length-1)*10}" text-anchor="middle" font-size="16" fill="#46352a">${wrapped.map((s,i)=>`<tspan x="${x}" dy="${i?20:0}">${esc(s)}</tspan>`).join('')}</text>`;}
+export function diagramSvg(input,identity='diagram'){
+ const d=validateDiagram(input),prefix='dg-'+String(identity).replace(/[^a-z0-9_-]/gi,'').slice(0,100),positions=new Map();let width,height;
+ if(d.type==='structure'){width=Math.max(480,d.nodes.length*210+60);height=290;d.nodes.forEach((n,i)=>positions.set(n.id,{x:130+i*210,y:110}));}
+ else{
+  const levels=new Map(d.nodes.map(n=>[n.id,0])),indegree=new Map(d.nodes.map(n=>[n.id,0]));for(const e of d.edges)indegree.set(e.to,indegree.get(e.to)+1);const queue=d.nodes.filter(n=>!indegree.get(n.id)).map(n=>n.id);let visited=0;
+  while(queue.length){const id=queue.shift();visited++;for(const e of d.edges.filter(e=>e.from===id)){levels.set(e.to,Math.max(levels.get(e.to),levels.get(id)+1));indegree.set(e.to,indegree.get(e.to)-1);if(!indegree.get(e.to))queue.push(e.to);}}
+  if(visited!==d.nodes.length)d.nodes.forEach((n,i)=>levels.set(n.id,i));
+  const rows=new Map();for(const n of d.nodes){const level=levels.get(n.id);if(!rows.has(level))rows.set(level,[]);rows.get(level).push(n);}
+  width=Math.max(420,...[...rows.values()].map(r=>r.length*205+30));height=(Math.max(...levels.values())+1)*160+40;
+  for(const [level,nodes]of rows)nodes.forEach((n,i)=>positions.set(n.id,{x:width*(i+.5)/nodes.length,y:95+level*160}));
+ }
+ const nodeById=new Map(d.nodes.map(n=>[n.id,n]));const halfWidth=id=>['box','decision'].includes(nodeById.get(id).kind)?85:48;
+ const edges=d.edges.map((e,i)=>{const a=positions.get(e.from),b=positions.get(e.to);let path,lx,ly;
+  if(d.type==='structure'){const forward=b.x>a.x;if(Math.abs(b.x-a.x)<=215){const x1=a.x+(forward?halfWidth(e.from):-halfWidth(e.from)),x2=b.x-(forward?halfWidth(e.to)+6:-halfWidth(e.to)-6);path=`M ${x1} ${a.y} H ${x2}`;lx=(x1+x2)/2;ly=a.y-12;}else{const y=220+(i%3)*18;path=`M ${a.x} ${a.y+47} V ${y} H ${b.x} V ${b.y+52}`;lx=(a.x+b.x)/2;ly=y-9;}}
+  else{const y1=a.y+44,y2=b.y-48;path=`M ${a.x} ${y1} V ${(y1+y2)/2} H ${b.x} V ${y2}`;lx=(a.x+b.x)/2;ly=(y1+y2)/2-10;}
+  return `<path d="${path}" fill="none" stroke="#a37a5e" stroke-width="2.5" marker-end="url(#${prefix}-arrow)"/>${e.label?`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" fill="#7a5c43" stroke="#f9f5ed" stroke-width="5" paint-order="stroke">${esc(e.label)}</text>`:''}`;
+ }).join('');
+ const nodes=d.nodes.map(n=>{const{x,y}=positions.get(n.id);let shape;
+  if(n.kind==='valve')shape=`<path d="M ${x-42} ${y-27} L ${x+42} ${y+27} V ${y-27} L ${x-42} ${y+27} Z"/><path d="M ${x} ${y} V ${y-45} M ${x-24} ${y-45} H ${x+24}"/>`;
+  else if(n.kind==='gauge')shape=`<circle cx="${x}" cy="${y}" r="35"/><path d="M ${x} ${y+35} V ${y+48} M ${x-22} ${y+48} H ${x+22} M ${x} ${y} l 18 -18"/><circle cx="${x}" cy="${y}" r="3" fill="#a36a4c"/>`;
+  else if(n.kind==='tank')shape=`<rect x="${x-40}" y="${y-46}" width="80" height="92" rx="23"/><path d="M ${x-40} ${y-23} Q ${x} ${y-5} ${x+40} ${y-23}"/>`;
+  else if(n.kind==='pump')shape=`<circle cx="${x}" cy="${y}" r="35"/><path d="M ${x-16} ${y-22} L ${x+24} ${y} L ${x-16} ${y+22} Z"/>`;
+  else if(n.kind==='filter')shape=`<rect x="${x-37}" y="${y-37}" width="74" height="74" rx="5"/><path d="M ${x-30} ${y+30} L ${x+30} ${y-30} M ${x-16} ${y+30} L ${x+30} ${y-16} M ${x-30} ${y+16} L ${x+16} ${y-30}"/>`;
+  else if(n.kind==='decision')shape=`<path d="M ${x} ${y-48} L ${x+83} ${y} L ${x} ${y+48} L ${x-83} ${y} Z"/>`;
+  else shape=`<rect x="${x-85}" y="${y-44}" width="170" height="88" rx="14"/>`;
+  const symbol=!['box','decision'].includes(n.kind);return `<g fill="#f4e9da" stroke="#a36a4c" stroke-width="2.4">${shape}</g>${textBlock(n.label,x,symbol?y+77:y+5,symbol?10:10)}`;
+ }).join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title"><title id="${prefix}-title">${esc(d.title)}</title><defs><marker id="${prefix}-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#a37a5e"/></marker></defs>${edges}${nodes}</svg>`;
+}
+export function renderIllustratedReply(text,identity='diagram',complete=true){
+ return splitIllustratedReply(text).map((part,i)=>part.type==='text'?`<span class="reply-text">${esc(part.text)}</span>`:part.type==='diagram'?`<figure class="reply-diagram"><div class="diagram-heading"><strong>${esc(part.diagram.title)}</strong><button type="button" class="text-button" data-action="zoom-diagram">放大查看</button></div><div class="diagram-scroll ${part.diagram.type}">${diagramSvg(part.diagram,identity+'-'+i)}</div><figcaption>${esc(part.diagram.caption||'原理示意')}${part.diagram.type==='structure'?' · 可左右滑动':''}</figcaption></figure>`:`<p class="hint">${part.type==='pending'&&!complete?'示意图正在生成…':'示意图暂未完整生成，可继续追问重新绘制；文字说明已保留。'}</p>`).join('');
+}
