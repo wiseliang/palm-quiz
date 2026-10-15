@@ -1,8 +1,20 @@
-# 掌心刷题 v0.8.1
+# 掌心刷题 v0.9.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.8.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.8.1)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.9.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.9.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.9.0：教材式知识大类
+
+现有936题题库已将398个来源章节归并为8个知识大类，完整覆盖936题。默认目录改为少量按学习顺序组织的**知识大类**，跨 AA001、AC002 等原始考点编号归并同类题目。进入大类后可选择具体知识点、题型，集中练习、背题，或对整类知识进行系统讲解与追问。
+
+- AI 根据题库题干摘要和已有知识点规划通常 4–10 个大类（最多12类），再将所有题目归入这些大类；不重新生成题目答案或解析。
+- 原章节/编号完整保留，放在折叠的“原始考点来源”中作可选精细筛选，不再占据主目录。
+- 目录后台分步生成、失败可续传、重启可恢复；全部完成才替换正式目录。重新整理期间旧目录继续可用。
+- 目录属于题库，所有者可整理，共享用户可直接学习；下载后与题库一起缓存，分类练习和背题可离线使用。
+- 后续新增未归类题目进入“待归类”，不会被挤进不相关大类；可由所有者重新整理目录。AI 语义归类应按学习需要核对，当前不提供拖拽改类。
+
+已有超过30个来源章节、尚无教材目录的题库，会在服务启动时排队整理一次；其他题库所有者首次进入分类学习时启动整理。日常筛选和打开已有目录不重复调用模型。
 
 ## v0.8.1：最近对话显示题目
 
@@ -18,7 +30,7 @@
 4. 继续文字追问，或启用配图讲解；失败可点击“重试上次提问”。
 5. 相同用户、范围和题库版本优先复用已有课堂；“新建一轮讲解”保留旧记录。题库内容变化后重新进入会创建新课堂，旧课堂追问读取当前资料。
 
-分类使用题目 `knowledgePoints` 与已有 AI 解析标签，不会为了打开分类页重新调用模型。无标签题目归入“未标注知识点”，仍可练习、背题和讲解；题库所有者可在“编辑题目”补充标签与章节。标签按去除首尾空白后的文本精确匹配，不合并近义词。
+细分知识点使用题目 `knowledgePoints` 与已有 AI 解析标签；教材大类首次整理会调用模型，日常筛选不调用模型。无标签题目归入“未标注知识点”，仍可练习、背题和讲解；题库所有者可在“编辑题目”补充标签与章节。标签按去除首尾空白后的文本精确匹配，不合并近义词。
 
 讲解范围是所选章节/知识点，**不受题型筛选限制**。大章节采用最多 48 道代表题、约 38,000 字符的题目摘要，并携带最多 180 项已有知识点目录。界面显示总题数、参考题数和知识点数量，提示部分覆盖；不代表逐题完整审阅。AI 回答要求标注 `[题号 N]`，区分原答案、已有 AI 解析和补充推断；仍需自行核对正确性。
 
@@ -62,12 +74,13 @@ DATA_DIR="$PWD/data" PORT=4526 npm start
 
 ```bash
 npm test
+node scripts/textbook-browser-test.mjs
 node scripts/chapter-study-browser-test.mjs
 node scripts/memorize-browser-test.mjs
 node scripts/chat-diagrams-browser-test.mjs
 ```
 
-浏览器脚本使用隔离临时数据库与模拟 AI，需要 Playwright Core 和 Chrome；当前默认可执行文件 `/opt/google/chrome/chrome`。本版 64 项自动测试通过，新功能浏览器覆盖 320 / 360 / 412 / 768px。另有导入、模型设置、解析进度等浏览器脚本。
+浏览器脚本使用隔离临时数据库与模拟 AI，需要 Playwright Core 和 Chrome；当前默认可执行文件 `/opt/google/chrome/chrome`。本版 66 项自动测试通过，新功能浏览器覆盖 320 / 360 / 412 / 768px。另有导入、模型设置、解析进度等浏览器脚本。
 
 ```bash
 # 可选：使用真实 Codex，消耗一次模型请求；只创建临时测试题库。
@@ -78,13 +91,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.8.1 的 `versionCode=12`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.9.0 的 `versionCode=13`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.8.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.9.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
@@ -92,7 +105,7 @@ bash scripts/build-apk.sh
 
 当前服务配置示例见 `scripts/palm-quiz.service` 与 `scripts/nginx-location.conf`，部署路径需按目标环境调整。使用 HTTPS 反向代理 `/palm-quiz/` 至回环服务；更新后端代码后需重启服务，新版课堂接口要求 v0.8.0 后端。
 
-数据库启动时自动创建 `study_chats` 表，不修改已有题目/账号/作答；上线前应使用 SQLite 在线备份保存一致性快照。服务重启会将中断的回答标记失败并保留已输出文本，用户可重试。已有解析任务仍按原逻辑恢复。
+数据库启动时自动创建 `study_chats` 和 `study_taxonomies` 表，不修改已有题目/账号/作答；上线前应使用 SQLite 在线备份保存一致性快照。服务重启会将中断的回答标记失败并保留已输出文本，用户可重试。已有解析任务仍按原逻辑恢复。
 
 不得提交 `data/`、SQLite、Codex 登录文件、初始管理员密码、`.env`、签名密钥、构建目录或真实题库。GitHub 仓库只保存源码、测试、字体授权与文档。恢复生产数据与签名应使用独立安全通道。
 
@@ -102,6 +115,7 @@ bash scripts/build-apk.sh
 | --- | --- |
 | `web/app.js` / `style.css` | 页面、离线学习和交互 |
 | `web/study.js` | 客户端/服务器共享的确定性分类函数 |
+| `server/study-taxonomy.mjs` | 教材目录规划、分批归并、断点恢复与原子发布 |
 | `server/chapter-study.mjs` | 课堂范围、摘要、来源覆盖、指纹复用与访问控制 |
 | `server/chat-replies.mjs` | 后台增量回答、幂等、恢复与章节上下文 |
 | `server/index.mjs` / `db.mjs` | API、认证与数据库 |

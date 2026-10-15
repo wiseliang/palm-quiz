@@ -18,3 +18,5 @@
 #study-retry[hidden]{display:none}
 
 .chat-title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.chat-source{display:block;overflow-wrap:anywhere}
+
+.taxonomy-status{margin:12px 0 20px;padding:16px 0;border-block:1px solid var(--line)}.textbook-outline{margin:0 0 28px}.textbook-row{display:flex;align-items:flex-start;gap:16px;width:100%;text-align:left;padding:20px 0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink)}.textbook-number{font-size:14px;letter-spacing:1px;color:var(--accent);padding-top:2px}.textbook-row>span:nth-child(2){flex:1;min-width:0}.textbook-row strong{font-size:18px}.textbook-row small{display:block;margin-top:6px;line-height:1.8;overflow-wrap:anywhere}.textbook-row svg{margin-top:5px}.source-filter{margin-top:22px}.source-filter summary{min-height:44px;padding:10px 0;font-size:13px;cursor:pointer;color:var(--muted)}
