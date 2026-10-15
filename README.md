@@ -1,8 +1,14 @@
-# 掌心刷题 v0.11.0
+# 掌心刷题 v0.11.1
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.11.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.11.0)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.11.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.11.1)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.11.1：左右滑动切题
+
+练习、分类练习、错题收藏、简答背题和模拟考试中，左滑下一题、右滑上一题。切题保存输入草稿，背题切题后收起答案；滑到首尾停留并提示，不会因为手势结束练习或提交试卷，也不会自动提交未作答题目。上下滚动、输入框、横向滚动公式、文字选择、双指和边缘系统手势区域不会触发切题；原有按钮和答题卡保留。
+
+`node scripts/swipe-browser-test.mjs` 覆盖方向、边界、短滑/竖滑/取消、选项、草稿、选区、横滚内容、背题、考试及浏览器真实触屏事件。未连接安卓真机。
 
 ## v0.11.0：实物照片与自由结构示意图
 
@@ -132,13 +138,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.11.0 的 `versionCode=16`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.11.1 的 `versionCode=17`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.11.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.11.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
