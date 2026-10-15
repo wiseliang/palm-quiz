@@ -1,8 +1,22 @@
-# 掌心刷题 v0.9.1
+# 掌心刷题 v0.10.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.9.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.9.1)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.10.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.10.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.10.0：标准数学公式显示
+
+题干、选项、答案、原解析、AI解析、背题、导入预览和对话支持标准数学排版。使用本地打包的 **KaTeX 0.19.0** 与字体，离线可用，无需外网CDN。分式采用更易阅读的完整字号；支持根号、上下标、希腊字母、多行推导和长公式内部横向滚动。
+
+- 标准输入：行内 `\( ... \)`、`$ ... $`，独立公式 `\[ ... \]`、`$$ ... $$`，兼容 math/latex/tex 围栏。新增AI回答要求使用这些格式。
+- 旧题库中 `ρ=m/V`、`ρ=pM/(RT)`、`U_AB=φ_A−φ_B` 等纯文本自动按运算顺序排版，不需要修改原记录或重新下载题库。
+- 网址、日期、普通代码和考点编号不当作公式；不把 `yi` 等连写字母猜成未显式标注的下标。复杂或有歧义的原文保留，不推断缺失数字/单位。
+- 无效公式保留原文并标示，增量生成中的不完整公式暂显“公式正在生成”。选中渲染后的公式进行划词提问时，引用可还原成LaTeX源码，避免复制出重复的MathML内容。
+- 渲染 `trust:false`，限制宏展开与大小，禁止外部资源和HTML命令；普通文字始终转义。字体与库的MIT授权随源码交付。
+
+现有956题只读扫描覆盖7111字段，识别581处数学/技术表达（含单位与化学式），排版失败0处；另列5处疑似OCR符号/单位问题和2处已有原理/答案争议。**排版通过不代表物理原理、数值答案及引用标准已逐项重新核验**。未改写生产题库。
+
+可重复检查：`node scripts/audit-math.mjs`。生产详细报告保存在outbox，包含题库原文，不提交GitHub。实现参数参考[KaTeX官方选项](https://katex.org/docs/options.html)，第三方文件在 `web/vendor/katex/`。
 
 ## v0.9.1：对话划词提问
 
@@ -86,6 +100,7 @@ DATA_DIR="$PWD/data" PORT=4526 npm start
 
 ```bash
 npm test
+node scripts/math-browser-test.mjs
 node scripts/quote-browser-test.mjs
 PALM_QUOTE_TOUCH=1 node scripts/quote-browser-test.mjs
 node scripts/textbook-browser-test.mjs
@@ -94,7 +109,7 @@ node scripts/memorize-browser-test.mjs
 node scripts/chat-diagrams-browser-test.mjs
 ```
 
-浏览器脚本使用隔离临时数据库与模拟 AI，需要 Playwright Core 和 Chrome；当前默认可执行文件 `/opt/google/chrome/chrome`。本版 67 项自动测试通过，新功能浏览器覆盖 320 / 360 / 412 / 768px。另有导入、模型设置、解析进度等浏览器脚本。
+浏览器脚本使用隔离临时数据库与模拟 AI，需要 Playwright Core 和 Chrome；当前默认可执行文件 `/opt/google/chrome/chrome`。本版 70 项自动测试通过，新功能浏览器覆盖 320 / 360 / 412 / 768px。另有导入、模型设置、解析进度等浏览器脚本。
 
 ```bash
 # 可选：使用真实 Codex，消耗一次模型请求；只创建临时测试题库。
@@ -105,13 +120,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.9.1 的 `versionCode=14`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.10.0 的 `versionCode=15`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.9.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.10.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
@@ -128,6 +143,7 @@ bash scripts/build-apk.sh
 | 路径 | 职责 |
 | --- | --- |
 | `web/app.js` / `style.css` | 页面、离线学习和交互 |
+| `web/math.js` / `vendor/katex/` | 标准公式排版、旧表达式识别与离线字体 |
 | `web/study.js` | 客户端/服务器共享的确定性分类函数 |
 | `server/study-taxonomy.mjs` | 教材目录规划、分批归并、断点恢复与原子发布 |
 | `server/chapter-study.mjs` | 课堂范围、摘要、来源覆盖、指纹复用与访问控制 |

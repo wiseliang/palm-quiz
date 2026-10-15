@@ -1,3 +1,4 @@
+import {mathInstructions} from './math-instructions.mjs';
 import {randomUUID} from 'node:crypto';
 import {diagramInstructions} from './chat-diagrams.mjs';
 export function registerChatReplies(api,{db,chat,question,studyPrompt=()=>'',aiSettings,fail,limit,reserve,release,busy}){
@@ -22,7 +23,7 @@ export function registerChatReplies(api,{db,chat,question,studyPrompt=()=>'',aiS
   const persist=()=>{clearTimeout(flushTimer);flushTimer=null;if(stopped)return;db.prepare('UPDATE messages SET text=? WHERE id=?').run(latest,assistantMessageId);db.prepare('UPDATE chat_replies SET updated=? WHERE id=?').run(Date.now(),id);lastWrite=Date.now();};
   try{
    const history=db.prepare('SELECT role,text FROM messages WHERE chat_id=? AND id NOT IN (?,?) AND text<>? ORDER BY rowid DESC LIMIT 16').all(c.id,userMessageId,assistantMessageId,'').reverse();const q=c.question_id?question(c.question_id,{id:userId}):null;
-   const result=await aiSettings.ask('请用中文回答学习问题，清楚解释推理，不冒充参考答案。'+(illustrate?diagramInstructions:'本次只用文字解释，不附示意图或绘图代码。')+studyPrompt(c,{id:userId})+'\n'+JSON.stringify({question:q?{type:q.type,question:q.question,options:q.options,answer:q.answer,analysis:q.analysis}:null,history,message:text}),userId,undefined,{onText:content=>{latest=content;if(Date.now()-lastWrite>=150)persist();else if(!flushTimer){flushTimer=setTimeout(persist,150-(Date.now()-lastWrite));flushTimer.unref();}},shouldStop:()=>stopped});
+   const result=await aiSettings.ask('请用中文回答学习问题，清楚解释推理，不冒充参考答案。'+mathInstructions+(illustrate?diagramInstructions:'本次只用文字解释，不附示意图或绘图代码。')+studyPrompt(c,{id:userId})+'\n'+JSON.stringify({question:q?{type:q.type,question:q.question,options:q.options,answer:q.answer,analysis:q.analysis}:null,history,message:text}),userId,undefined,{onText:content=>{latest=content;if(Date.now()-lastWrite>=150)persist();else if(!flushTimer){flushTimer=setTimeout(persist,150-(Date.now()-lastWrite));flushTimer.unref();}},shouldStop:()=>stopped});
    if(stopped)return;if(typeof result.text!=='string'||!result.text.trim())throw Error('模型未返回文字，请重试');latest=result.text;persist();db.prepare("UPDATE chat_replies SET status='done',error=NULL,updated=? WHERE id=?").run(Date.now(),id);
   }catch(e){if(!stopped){persist();db.prepare("UPDATE chat_replies SET status='failed',error=?,updated=? WHERE id=?").run(String(e.message).slice(0,500),Date.now(),id);}}
   finally{clearTimeout(flushTimer);busy.delete(c.id);release();}

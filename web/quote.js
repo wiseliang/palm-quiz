@@ -12,7 +12,7 @@ export function readChatSelection(container,selection=window.getSelection()){
  const range=selection.getRangeAt(0),element=n=>n?.nodeType===1?n:n?.parentElement;
  const start=element(range.startContainer),end=element(range.endContainer),message=start?.closest('.chat-list .message');
  if(!message||!container.contains(message)||end?.closest('.chat-list .message')!==message||start.closest('button,input,textarea')||end.closest('button,input,textarea'))return null;
- const text=selection.toString().trim();if(!text)return null;
+ const startMath=start.closest('.math-expression'),endMath=end.closest('.math-expression');let text;if(startMath&&startMath===endMath){text='\\('+startMath.dataset.mathSource+'\\)';}else{const fragment=range.cloneContents();fragment.querySelectorAll?.('.math-expression').forEach(el=>el.replaceWith(document.createTextNode('\\('+el.dataset.mathSource+'\\)')));fragment.querySelectorAll?.('.katex-mathml').forEach(el=>el.remove());text=fragment.textContent;}text=text.trim();if(!text)return null;
  return{text:text.slice(0,MAX_QUOTE).replace(/[\uD800-\uDBFF]$/,''),messageId:message.dataset.message,role:message.classList.contains('user')?'user':'assistant',truncated:text.length>MAX_QUOTE};
 }
 export function installSelectionTools({container,getChatId,onQuote,onRelease=()=>{}}){

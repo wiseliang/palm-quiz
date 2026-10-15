@@ -1,3 +1,4 @@
+import {renderMathText} from './math.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kinds=new Set(['box','decision','tank','valve','gauge','pump','filter']);
 export function validateDiagram(value){
@@ -46,5 +47,5 @@ export function diagramSvg(input,identity='diagram'){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${prefix}-title"><title id="${prefix}-title">${esc(d.title)}</title><defs><marker id="${prefix}-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#a37a5e"/></marker></defs>${edges}${nodes}</svg>`;
 }
 export function renderIllustratedReply(text,identity='diagram',complete=true){
- return splitIllustratedReply(text).map((part,i)=>part.type==='text'?`<span class="reply-text">${esc(part.text)}</span>`:part.type==='diagram'?`<figure class="reply-diagram"><div class="diagram-heading"><strong>${esc(part.diagram.title)}</strong><button type="button" class="text-button" data-action="zoom-diagram">放大查看</button></div><div class="diagram-scroll ${part.diagram.type}">${diagramSvg(part.diagram,identity+'-'+i)}</div><figcaption>${esc(part.diagram.caption||'原理示意')}${part.diagram.type==='structure'?' · 可左右滑动':''}</figcaption></figure>`:`<p class="hint">${part.type==='pending'&&!complete?'示意图正在生成…':'示意图暂未完整生成，可继续追问重新绘制；文字说明已保留。'}</p>`).join('');
+ return splitIllustratedReply(text).map((part,i)=>part.type==='text'?`<span class="reply-text">${renderMathText(part.text,{complete})}</span>`:part.type==='diagram'?`<figure class="reply-diagram"><div class="diagram-heading"><strong>${esc(part.diagram.title)}</strong><button type="button" class="text-button" data-action="zoom-diagram">放大查看</button></div><div class="diagram-scroll ${part.diagram.type}">${diagramSvg(part.diagram,identity+'-'+i)}</div><figcaption>${esc(part.diagram.caption||'原理示意')}${part.diagram.type==='structure'?' · 可左右滑动':''}</figcaption></figure>`:`<p class="hint">${part.type==='pending'&&!complete?'示意图正在生成…':'示意图暂未完整生成，可继续追问重新绘制；文字说明已保留。'}</p>`).join('');
 }

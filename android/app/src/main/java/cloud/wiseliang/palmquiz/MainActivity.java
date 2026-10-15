@@ -17,7 +17,7 @@ public class MainActivity extends Activity {
  private WebView web;
  private ValueCallback<Uri[]> chooser;
  private static final String HOST="wiseliang.cloud", PREFIX="/palm-quiz/";
- private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","app.js","diagrams.js","ui.js","study.js","quote.js","brand.svg","fonts/Manrope-VF.ttf","style.css","import-template.csv"));
+ private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","app.js","diagrams.js","ui.js","study.js","quote.js","math.js","vendor/katex/katex.mjs","vendor/katex/katex.min.css","brand.svg","fonts/Manrope-VF.ttf","style.css","import-template.csv"));
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
@@ -28,8 +28,8 @@ public class MainActivity extends Activity {
    @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){
     Uri u=req.getUrl();if(!"https".equals(u.getScheme())||!HOST.equals(u.getHost())||!u.getPath().startsWith(PREFIX))return null;
     String name=u.getPath().substring(PREFIX.length());if(name.isEmpty())name="index.html";
-    if(!ASSETS.contains(name))return null;
-    try{String mime=name.endsWith(".html")?"text/html":name.endsWith(".js")?"text/javascript":name.endsWith(".css")?"text/css":name.endsWith(".svg")?"image/svg+xml":name.endsWith(".ttf")?"font/ttf":"text/csv";
+    if(!ASSETS.contains(name)&&!name.matches("vendor/katex/fonts/KaTeX_[A-Za-z0-9-]+\\.(woff2|woff|ttf)"))return null;
+    try{String mime=name.endsWith(".html")?"text/html":(name.endsWith(".js")||name.endsWith(".mjs"))?"text/javascript":name.endsWith(".css")?"text/css":name.endsWith(".svg")?"image/svg+xml":name.endsWith(".woff2")?"font/woff2":name.endsWith(".woff")?"font/woff":name.endsWith(".ttf")?"font/ttf":"text/csv";
      Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-cache");headers.put("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'");headers.put("X-Content-Type-Options","nosniff");
      return new WebResourceResponse(mime,"UTF-8",200,"OK",headers,getAssets().open(name));
     }catch(IOException e){return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
