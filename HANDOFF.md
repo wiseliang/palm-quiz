@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.11.1）
+# 掌心刷题交接（当前 v0.11.2）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -139,3 +139,9 @@ scripts/audit-math.mjs 只读SQLite，扫描现有题库与历史AI回答，输�
 web/app.js在app容器注册touch事件。单指横向意图判定后才阻止默认滚动；阈值60px、横纵比1.7、最长900ms。忽略输入/工具栏/答题卡/可横滚区域/选区/24px边缘，touchcancel或多指取消。触发后抑制短时合成click，避免误选答案；结束校验practice对象和index，拒绝过期手势。共用movePractice保存草稿与进度，背题收起答案并清除completed。滑动首尾不进入按钮的完成/交卷路径。
 
 新增scripts/swipe-browser-test.mjs，使用隔离数据库覆盖方向、边界、草稿、交互冲突、背题和考试不交卷，并以CDP注入原生触屏事件；背题离线回归及74项自动测试通过。APK v0.11.1/versionCode17，沿用签名，未连接安卓真机。
+
+## v0.11.2：题目追问返回原题
+
+openChat(id,returnTo)接收可选入口，ask-question先收集输入和保存，捕获practice/exam/题库/tab/scroll/details展开状态。请求完成检查pageSeq、practice及题号，防止切页/切题后跳入过期会话。chat页返回优先恢复入口，先于通用exam清理逻辑；go离开chat清理入口，独立openChat默认无入口，避免旧题串入。安卓onBackPressed沿用页面back按钮，无需原生改动。入口只保存在页面内存，不承诺刷新后恢复。
+
+新增chat-return-browser-test验证原题号、输入答案、提交与前题结果、背题展开，以及独立会话返回列表。74项自动测试通过；APK v0.11.2/versionCode18，沿用签名，未连接安卓真机。
