@@ -1,8 +1,19 @@
-# 掌心刷题 v0.11.2
+# 掌心刷题 v0.12.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.11.2 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.11.2)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.12.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.12.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.12.0：仓库检查问题修复
+
+- 作答结果提供“重新作答”。修改答案时使用新记录编号，旧记录保留；同次自评仍更新原记录。服务器遇到同ID不同作答返回409及冲突编号，整批拒绝，不再虚报成功。客户端保留队列并自动更换冲突编号，下次同步继续；已经在旧版丢失且本地无副本的内容无法据此恢复。
+- 作答同步及考试保存共用答案校验：文字数组、长度、单选/多选/判断选项合法性与重复值。错误答卷在写入前拒绝，不污染已保存答卷。未批量改写历史考试。
+- multer 2.4.0、undici 7.30.1、mammoth 1.13.0；分别对 mammoth 的 argparse 和 exceljs 的 uuid 使用定向 overrides（2.0.1 / 11.1.1），保留 ExcelJS 4.4.0。已验证DOCX提取、Mammoth CLI帮助和Excel导入，依赖扫描0告警（检查当时结果，不保证未来无新公告）。
+- XLSX 读取放到可终止的 Worker，45秒超时、256MB JS堆限制，读取前校验ZIP目录，累计声明解压大小不超过256MB。不把它描述为操作系统级内存沙箱。跳过空行及整列空白，避免按物理行列范围展开；每文件最多10万有效行、100万有效单元格、256个有效列/表、200万有效表格格位；题库文字上限仍默认200万字符，可按既有配置调整。
+- 照片磁盘缓存默认最多256MB、30天，每次下载前按最旧缓存淘汰，启动及每小时清理过期/孤立图片；失效卡片可重新检索。可用 `PHOTO_CACHE_MAX_MB` / `PHOTO_CACHE_DAYS` 调整。失效图片原缓存会删除，不保证重新检索得到同一张图。
+- 新增 `.github/workflows/checks.yml`：推送main、PR、手动及每周检查，执行npm ci、80项测试、依赖扫描和6项隔离浏览器回归；不需要生产密钥或真实AI账号。浏览器脚本支持 `PALM_CHROME_BIN` 指定Chromium路径。
+
+本地验证：80项自动测试；改答/旧队列恢复、返回原题、滑动切题、数学公式、配图失效重试、离线背题浏览器回归。APK versionCode19沿用签名；未连接安卓真机。
 
 ## v0.11.2：继续问AI后返回原题
 
@@ -144,13 +155,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.11.2 的 `versionCode=18`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.12.0 的 `versionCode=19`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.11.2.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.12.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 

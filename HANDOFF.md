@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.11.2）
+# 掌心刷题交接（当前 v0.12.0）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -145,3 +145,14 @@ web/app.js在app容器注册touch事件。单指横向意图判定后才阻止�
 openChat(id,returnTo)接收可选入口，ask-question先收集输入和保存，捕获practice/exam/题库/tab/scroll/details展开状态。请求完成检查pageSeq、practice及题号，防止切页/切题后跳入过期会话。chat页返回优先恢复入口，先于通用exam清理逻辑；go离开chat清理入口，独立openChat默认无入口，避免旧题串入。安卓onBackPressed沿用页面back按钮，无需原生改动。入口只保存在页面内存，不承诺刷新后恢复。
 
 新增chat-return-browser-test验证原题号、输入答案、提交与前题结果、背题展开，以及独立会话返回列表。74项自动测试通过；APK v0.11.2/versionCode18，沿用签名，未连接安卓真机。
+
+## v0.12.0：审查问题修复
+
+1. recordAnswer先collectText；同答案自评复用ID，改变答案则新建ID，结果页增加重新作答按钮。/attempts预检所有记录及重复ID，冲突返回409+conflictIds，不提交部分批次。客户端收到冲突后保留队列、换UUID并同步更新records和progress.recordIds，下一轮重试；不从队列中删掉未接受的变更。不能恢复旧版已经丢弃且无副本的答案。
+2. domain.validateAnswer用于同步和PUT考试，拒绝非字符串数组、超限及不合法选项。已有历史异常答卷没有自动迁移。
+3. 依赖直接升级及作用于mammoth/exceljs的定向overrides见package.json；argparse2的CLI帮助、DOCX与XLSX通过。npm audit当时0告警，后续定时复查。
+4. xlsx-reader检查ZIP目录累计解压大小及结构，worker隔离解析，45秒/256MB JS堆上限；xlsx-worker使用有效行/列，限制单元格/有效列/实际表格槽位，保留原有200万字符默认和可配置方式。ZIP64不支持，需重新另存普通XLSX；这是读取保护，不是完整恶意文档沙箱。recognizeFile和extractDocument均使用同一读取器。
+5. chat-media增加prune：默认256MB/30天；下载前预留空间，淘汰最旧done缓存，启动及每小时清理过期和孤立文件；缺文件转failed清空items，客户端可重试生成新图片。PHOTO_CACHE_MAX_MB与PHOTO_CACHE_DAYS可调；不清理题库/作答/对话正文。
+6. GitHub Actions固定Node22.23.1，安装PDF/OCR工具与Chromium，80项测试+依赖扫描+6项关键浏览器脚本。运行时不使用真实AI/生产数据，contents:read权限。浏览器按PALM_CHROME_BIN或原本机Chrome路径启动。签名构建继续本机执行，不将密钥上传Actions。
+
+本地新增回归：同步改答冲突与幂等、考试输入不污染、DOCX提取、远端稀疏Excel/ZIP上限、照片缓存容量/TTL/孤立文件/缺失重试。另有sync-browser-test覆盖重新作答、自评、刷新恢复、旧冲突队列换号。APK v0.12.0/versionCode19，沿用签名，未连接安卓真机。

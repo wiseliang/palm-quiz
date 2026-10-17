@@ -1,0 +1,38 @@
+name: 仓库检查
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 3 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.1'
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-chi-sim
+      - run: npm test
+      - run: npm audit --audit-level=moderate
+      - run: npx playwright-core install --with-deps chromium
+      - name: 设置浏览器路径
+        run: node --input-type=module -e "import {chromium} from 'playwright-core'; console.log('PALM_CHROME_BIN='+chromium.executablePath())" >> "$GITHUB_ENV"
+      - name: 关键交互回归（隔离数据，不调用真实AI）
+        run: |
+          node scripts/sync-browser-test.mjs
+          node scripts/chat-return-browser-test.mjs
+          node scripts/swipe-browser-test.mjs
+          node scripts/math-browser-test.mjs
+          node scripts/visuals-browser-test.mjs
+          node scripts/memorize-browser-test.mjs

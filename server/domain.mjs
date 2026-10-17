@@ -23,6 +23,11 @@ export function normalizeQuestion(raw,index=0){
  }
  return {id:raw.id??randomUUID(),type,question,options,answer,knowledgePoints:[...new Set((Array.isArray(raw.knowledgePoints)?raw.knowledgePoints:typeof raw.knowledgePoints==='string'?raw.knowledgePoints.split(/[，,;；\n]+/):[]).filter(x=>typeof x==='string').map(x=>x.trim().slice(0,120)).filter(Boolean))].slice(0,30),chapter:String(raw.chapter??raw['章节']??'默认章节').slice(0,100),explanation:String(raw.explanation??raw['解析']??''),answerSource:['original','ai','missing','user'].includes(raw.answerSource)?raw.answerSource:'original',needsReview:!!raw.needsReview,importNotes:Array.isArray(raw.importNotes)?raw.importNotes.map(String).slice(0,10):[],sourceQuote:String(raw.sourceQuote??'').slice(0,1200)};
 }
+export function validateAnswer(q,answer){
+ if(!Array.isArray(answer)||answer.length>Math.max(100,q.answer.length)||answer.some(v=>typeof v!=='string'||v.length>12000)||JSON.stringify(answer).length>20000)throw Error('答案必须是长度受限的文字数组');
+ if(['single','multiple','judge'].includes(q.type)&&(answer.some(v=>!q.options.some(o=>o.id===v))||new Set(answer).size!==answer.length||(q.type!=='multiple'&&answer.length>1)))throw Error('答案与题目选项不匹配');
+ return answer;
+}
 export function grade(q,answer,selfScore){
  const a=Array.isArray(answer)?answer.map(String):[String(answer??'')];
  if(q.type==='essay'){

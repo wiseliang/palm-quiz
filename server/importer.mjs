@@ -1,4 +1,4 @@
-import ExcelJS from 'exceljs';
+import {readXlsxTables} from './xlsx-reader.mjs';
 import mammoth from 'mammoth';
 import {promisify} from 'node:util';
 import {execFile} from 'node:child_process';
@@ -14,8 +14,7 @@ export async function recognizeFile(file){
  if(!file.buffer&&file.path)file={...file,buffer:await readFile(file.path)};
  const ext=path.extname(file.originalname).toLowerCase();
  if(ext==='.xlsx'){
-  const book=new ExcelJS.Workbook();await book.xlsx.load(file.buffer);if(!book.worksheets.length)throw Error('表格为空');
-  const tables=book.worksheets.map(sheet=>{const rows=[];for(let i=1;i<=sheet.rowCount;i++)rows.push(Array.from({length:sheet.columnCount},(_,j)=>sheet.getRow(i).getCell(j+1).text));return{name:sheet.name,rows};});
+  const tables=await readXlsxTables(file);
   return recognizeTables(tables);
  }
  if(ext==='.csv'){let text=file.buffer.toString('utf8').replace(/^\uFEFF/,'');if(text.includes('\uFFFD'))text=new TextDecoder('gb18030').decode(file.buffer);return recognizeTables([{name:'默认章节',rows:parseCsv(text)}]);}
@@ -43,10 +42,11 @@ export async function extractDocument(file,{onProgress=()=>{},shouldStop=()=>fal
   return {text:checkText(text),warnings};
  }
  if(ext==='.xlsx'){
-  const b=new ExcelJS.Workbook();await b.xlsx.load(await buffer());const lines=[];let chars=0;
-  for(const sheet of b.worksheets){const title='\n【工作表：'+sheet.name+'】';lines.push(title);chars+=title.length;sheet.eachRow(row=>{const line=row.values.slice(1).map((_,i)=>row.getCell(i+1).text).join(' | ');chars+=line.length+1;if(chars>IMPORT_LIMITS.maxSourceChars)throw Error(`表格文字超过 ${sourceLimitLabel()}，请拆分文件`);lines.push(line);});}
+  const tables=await readXlsxTables(file),lines=[];
+  for(const sheet of tables){check();lines.push('\n【工作表：'+sheet.name+'】');for(const row of sheet.rows)lines.push(row.join(' | '));}
   return {text:checkText(lines.join('\n')),warnings};
  }
+
  if(ext==='.docx'){const r=await mammoth.extractRawText({buffer:await buffer()});return {text:checkText(r.value),warnings:['Word 的图片、复杂公式可能无法转为文字，请核对识别结果。']};}
  if(!['.pdf','.png','.jpg','.jpeg'].includes(ext))throw Error('不支持的文件格式');
  const dir=await mkdtemp(path.join(os.tmpdir(),'palm-quiz-ai-'));
