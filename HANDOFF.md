@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.12.0）
+# 掌心刷题交接（当前 v0.12.1）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -156,3 +156,7 @@ openChat(id,returnTo)接收可选入口，ask-question先收集输入和保存�
 6. GitHub Actions固定Node22.23.1，安装PDF/OCR工具与Chromium，80项测试+依赖扫描+6项关键浏览器脚本。运行时不使用真实AI/生产数据，contents:read权限。浏览器按PALM_CHROME_BIN或原本机Chrome路径启动。签名构建继续本机执行，不将密钥上传Actions。
 
 本地新增回归：同步改答冲突与幂等、考试输入不污染、DOCX提取、远端稀疏Excel/ZIP上限、照片缓存容量/TTL/孤立文件/缺失重试。另有sync-browser-test覆盖重新作答、自评、刷新恢复、旧冲突队列换号。APK v0.12.0/versionCode19，沿用签名，未连接安卓真机。
+
+## v0.12.1：照片无搜索结果修复
+
+实际失败是slab gate valve cutaway无匹配，并非缓存/网络异常。commons-photos.photoSearchQueries最多原词、去除图解限定、末尾核心设备词3级去重，只有无合适授权结果才重试，网络故障直接报告。媒体items保存matchedQuery/broadened，前端注明“同类设备参考、不代表指定型号或剖面”。新增检索回归验证3级搜索及503不放宽；82项测试与配图浏览器通过，真实查询已找到gate valve照片。生产上对该无结果失败任务重新排队，不改题目和对话正文。APK0.12.1/versionCode20，沿用签名，未连接真机。
