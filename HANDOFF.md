@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.12.1）
+# 掌心刷题交接（当前 v0.12.2）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -160,3 +160,11 @@ openChat(id,returnTo)接收可选入口，ask-question先收集输入和保存�
 ## v0.12.1：照片无搜索结果修复
 
 实际失败是slab gate valve cutaway无匹配，并非缓存/网络异常。commons-photos.photoSearchQueries最多原词、去除图解限定、末尾核心设备词3级去重，只有无合适授权结果才重试，网络故障直接报告。媒体items保存matchedQuery/broadened，前端注明“同类设备参考、不代表指定型号或剖面”。新增检索回归验证3级搜索及503不放宽；82项测试与配图浏览器通过，真实查询已找到gate valve照片。生产上对该无结果失败任务重新排队，不改题目和对话正文。APK0.12.1/versionCode20，沿用签名，未连接真机。
+
+## v0.12.2：图片加载与检索质量修复
+
+实际排查发现历史four way plug valve任务缓存的是公交车，three way plug valve缓存的是收音机，旧代码仅检查授权与格式，没有核心设备相关性检查。photoMatchesTopic增加核心词及三/四通限定，精确未匹配才放宽到普通plug valve并显示同类参考提示。生产仅将这两条错误任务清空图片、重新排队，正文与题库不改，升级前私有备份。
+
+loadPhotoImages改为鉴权fetch→FileReader data URL，不依赖blob URL；20秒AbortController超时、onerror处理、photoFailures记录防止1秒轮询反复请求；增加reload-photo手动重试。原有photoUrls缓存改存data URL，退出清空；不在图片地址放令牌。新增hidden按钮CSS，避免样式覆盖hidden。配图浏览器测试模拟503、坏图片和URL.createObjectURL不可用，再验证成功显示、放大、历史及缓存失效。
+
+83项测试及配图浏览器回归；APK0.12.2/versionCode21同签名，未连接安卓真机。真实检索可得到普通旋塞阀参考，不保证精确四通实拍存在。
