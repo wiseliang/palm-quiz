@@ -1,8 +1,14 @@
-# 掌心刷题 v0.12.2
+# 掌心刷题 v0.12.3（服务端修复，APK 沿用 v0.12.2）
 
 源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.12.2 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.12.2)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.12.3：识别设备主体，区分无匹配与许可缺失
+
+修复 `butterfly valve disc handle` 等检索把末尾部件词误当设备名称的问题：先识别设备主体（如 butterfly valve），再对实物照片进行相关性筛选；保留三通/四通限制和无关图排除。部件词被去除或检索放宽时仍明确标注同类设备参考，不冒充特定部件细节。无匹配照片和作者/许可信息缺失分别提示，不再统一显示授权不足。
+
+86项自动测试与配图浏览器验证通过；实际失败关键词已经检索到可用蝶阀照片。本版只改服务器逻辑，现有APK无需重新安装，仍使用v0.12.2/versionCode21。
 
 ## v0.12.2：实物图显示兼容与相关性修复
 

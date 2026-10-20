@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.12.2）
+# 掌心刷题交接（当前服务端 v0.12.3，APK v0.12.2）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -168,3 +168,11 @@ openChat(id,returnTo)接收可选入口，ask-question先收集输入和保存�
 loadPhotoImages改为鉴权fetch→FileReader data URL，不依赖blob URL；20秒AbortController超时、onerror处理、photoFailures记录防止1秒轮询反复请求；增加reload-photo手动重试。原有photoUrls缓存改存data URL，退出清空；不在图片地址放令牌。新增hidden按钮CSS，避免样式覆盖hidden。配图浏览器测试模拟503、坏图片和URL.createObjectURL不可用，再验证成功显示、放大、历史及缓存失效。
 
 83项测试及配图浏览器回归；APK0.12.2/versionCode21同签名，未连接安卓真机。真实检索可得到普通旋塞阀参考，不保证精确四通实拍存在。
+
+## v0.12.3：设备主体提取与错误归因
+
+最近失败query=butterfly valve disc handle。旧规则把末尾两词disc handle当主体，导致有效蝶阀照片被过滤，又统一报“完整授权”错误。equipmentQuery先去掉示意限定，再识别设备中心名词并保留前缀，供photoMatchesTopic和photoSearchQueries共用；matchedQuery记录设备主体，去除部件限定时broadened=true。原三通/四通、来源域名、许可/作者和格式校验保留。
+
+无结果用PHOTO_NOT_FOUND并记录topic/license原因；只有这类无结果才尝试后续检索，网络错误不伪装成授权不足。终态错误按实际原因给出。新增3项回归：设备主体、部件请求的参考标记、无匹配与许可缺失区分。86项测试、配图浏览器回归通过。真实检索原失败词找到A solenoid actuated pneumatic butterfly valve.jpg。仅重新排队该失败任务，不改正文；私有目录在线备份在部署前完成。
+
+仅服务端更新到0.12.3，不构建重复APK；客户端仍0.12.2/versionCode21。无需用户反复安装APK。
