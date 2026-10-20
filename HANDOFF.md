@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.13.0）
+# 掌心刷题交接（当前 v0.13.1）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -192,3 +192,11 @@ loadPhotoImages改为鉴权fetch→FileReader data URL，不依赖blob URL；20�
 items新增sourceKind/referenceNote，保留matchedQuery/broadened和来源作者字段。官方图片license明确“未声明开放许可”，licenseUrl指向实际官方产品页（界面文案为官方产品页与版权信息，不把产品页称作许可证）；不声称取得开放复用授权。renderer分别显示厂商参考与开放许可图。客户端下载仍走带鉴权私有缓存API；保留root+相对文件名的隐藏目录修复。Commons候选6→20，description500→1500，设备名词增加fitting/transmitter/flowmeter；不降低无关图与三/四通校验。
 
 新增reference-photos测试覆盖类别命中、回退、地址/重定向安全、版权分流；配图浏览器增加厂商卡片/非开放许可/历史展示。90项自动测试与配图浏览器通过。真实下载Daniel可能按服务端协商返回WebP，按字节识别并保存，不依赖URL扩展名；Emerson返回PNG。两条历史失败任务在升级后重新排队。APK0.13.0/versionCode22，同签名；未连接真机。
+
+## v0.13.1：滑动手势与动画
+
+旧逻辑仅Touch Events、横纵比1.7/60px/900ms，且把只读textarea也当编辑输入屏蔽。改为Pointer Events及Touch回退：方向12px/1.2，按屏幕宽度36–48px阈值或32px快速滑动，不设硬时长；边缘16px保留系统手势。声明pan-y/pinch-zoom仅用于不包含公式的题干/答案/选项/只读输入表面，避免父容器pan-y封死公式原生横滚。只屏蔽编辑输入，文字选区按触点相交判断，不因别处残留选区阻断全页。
+
+question-stage包裹题目内容，页头/导航不参与移动。拖动最多屏宽36%，边界阻尼；取消/短滑160ms回弹，切题190ms方向滑入；按钮/答题卡/背题标记也适用。WAAPI可中断，不等动画完成就保存/更新题号，避免异步回调切错题。prefers-reduced-motion下不动画。触控capture从原元素切换到stage时会产生lostpointercapture，必须只处理stage自身真正失去capture，不能把隐式捕获转移当取消。
+
+保留草稿/成绩/背题展开规则和末题不自动交卷。swipe-browser-test扩充合成与CDP真实触控、已提交按钮、只读textarea、慢斜滑、减少动态效果、动画及长公式原生横滚；90项自动测试，背题/原题返回/数学回归通过。APK0.13.1/versionCode23，同签名；未连接安卓真机。需升级APK以替换内置app.js/CSS。

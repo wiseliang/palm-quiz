@@ -106,7 +106,7 @@ async function openAiSettings(refresh=false){modelsLoading=true;modelError='';go
  modelDraft={model:aiPreferences.model,reasoningEffort:aiPreferences.reasoningEffort};modelsLoading=false;if(page==='ai-settings')render();}
 function aiSettingsView(){const chosen=modelCatalog.find(m=>m.model===modelDraft.model),efforts=chosen?.supportedReasoningEfforts??[],unavailable=modelDraft.model&&!chosen,defaultName=serverDefault?.model?(modelCatalog.find(m=>m.model===serverDefault.model)?.displayName??serverDefault.model):'由服务器决定';
  return header('AI 模型设置','只调整你的默认设置，不影响朋友')+`<div class="card"><div class="row between"><h3>默认模型</h3><button class="text-button" data-action="refresh-models" ${modelsLoading?'disabled':''}>刷新列表 ↻</button></div><p class="hint">模型与推理强度从当前 Codex 账号获取，列表会随账号能力更新。</p>${modelsLoading?loading('正在读取可用模型'):''}${modelError?`<div class="notice">${esc(modelError)}</div>`:''}<form id="ai-settings-form"><label for="model-choice">选择模型</label><select id="model-choice" name="model" ${modelsLoading||!!modelError?'disabled':''}><option value="" ${!modelDraft.model?'selected':''}>跟随服务器默认${serverDefault?'（'+esc(defaultName)+'）':''}</option>${unavailable?`<option value="${esc(modelDraft.model)}" selected disabled>${esc(modelDraft.model)}（已不可用）</option>`:''}${modelCatalog.map(m=>`<option value="${esc(m.model)}" ${modelDraft.model===m.model?'selected':''}>${esc(m.displayName)}${m.isDefault?' · Codex 默认':''}</option>`).join('')}</select>${chosen?`<p class="hint">${esc(chosen.description)}</p>`:''}${unavailable?'<div class="notice">之前选择的模型已不在当前列表中，请重新选择；不会自动换成其他模型执行。</div>':''}<label for="effort-choice">推理强度</label><select name="reasoningEffort" id="effort-choice" ${!chosen||!efforts.length||modelsLoading?'disabled':''}><option value="" ${!modelDraft.reasoningEffort?'selected':''}>跟随模型默认${chosen?.defaultReasoningEffort?'（'+esc(effortLabel(chosen.defaultReasoningEffort))+'）':''}</option>${efforts.map(e=>`<option value="${esc(e.reasoningEffort)}" ${modelDraft.reasoningEffort===e.reasoningEffort?'selected':''}>${esc(effortLabel(e.reasoningEffort))}</option>`).join('')}</select><p class="hint">${!modelDraft.model?'跟随服务器默认时，同时使用默认推理强度。':modelDraft.reasoningEffort?esc(efforts.find(e=>e.reasoningEffort===modelDraft.reasoningEffort)?.description??''):'使用这个模型返回的默认推理强度。'}</p><button class="primary wide mt-18" ${modelsLoading||!!modelError||!!unavailable?'disabled':''}>保存为我的默认设置</button></form><button class="text-button wide" data-action="reset-ai-model">恢复跟随服务器默认</button></div><div class="card"><h3>设置应用到哪里？</h3><p class="hint">AI 智能导入、你的题库批量解析、题目追问、学习对话和辅助评分。</p><p class="hint">修改后对后续请求生效，正在生成的回答保持不变。AI 导入任务会记住创建时的模型，重试及后续分段继续使用同一配置。</p></div>`;}
-function profileView(){return `<header class="top"><div><span class="kicker">掌心刷题</span><h1 class="mt-8">我的学习空间</h1></div><span class="badge">v0.13.0</span></header><section class="profile-identity"><span class="mark">${esc(session.user.username[0].toUpperCase())}</span><div><h2>${esc(session.user.username)}</h2><small>${session.user.role==='admin'?'管理员':'学习者'} · 独立学习记录</small></div></section><section class="card"><h3>学习与同步</h3><p class="hint">${Object.keys(cache).length} 个题库已下载 · ${queue.length} 条作答等待同步</p><button class="settings-row" data-action="sync">${icon('cloud')}<span><strong>立即同步</strong><small>保存离线练习记录</small></span><span class="arrow">${icon('chevron',16)}</span></button><button class="settings-row" data-action="exam-history">${icon('clock')}<span><strong>考试记录</strong><small>回顾成绩与每次作答</small></span><span class="arrow">${icon('chevron',16)}</span></button></section><section class="card"><div class="row">${icon('settings',21)}<h3>AI 模型设置</h3></div><p class="hint" id="profile-model-caption">${esc(modelCaption())}</p><button class="text-button wide mt-12" data-action="ai-settings">调整模型与推理强度 ${icon('arrow',16)}</button></section><section class="settings-group">${session.user.role==='admin'?`<details class="settings-disclosure"><summary>${icon('profile',20)} 添加朋友的账号</summary><form id="user-form"><label>账号</label><input name="username" required minlength="2" maxlength="30" placeholder="给朋友设置一个账号"><label>初始密码</label><input name="password" type="password" required minlength="8" maxlength="128"><button class="primary wide mt-18">创建独立账号</button></form></details>`:''}<details class="settings-disclosure"><summary>${icon('lock',20)} 修改密码</summary><form id="password-form"><label>原密码</label><input name="current" type="password" required maxlength="128" autocomplete="current-password"><label>新密码（至少 8 位）</label><input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"><button class="primary wide mt-18">保存新密码</button></form></details></section><p class="hint">题库、作答和对话按账号保存。背题位置保存在本机；共享题库可供朋友练习。</p><button class="secondary danger wide mt-24" data-action="logout">退出登录</button><p class="hint">退出将清除本机缓存，请先同步离线记录。</p>`;}
+function profileView(){return `<header class="top"><div><span class="kicker">掌心刷题</span><h1 class="mt-8">我的学习空间</h1></div><span class="badge">v0.13.1</span></header><section class="profile-identity"><span class="mark">${esc(session.user.username[0].toUpperCase())}</span><div><h2>${esc(session.user.username)}</h2><small>${session.user.role==='admin'?'管理员':'学习者'} · 独立学习记录</small></div></section><section class="card"><h3>学习与同步</h3><p class="hint">${Object.keys(cache).length} 个题库已下载 · ${queue.length} 条作答等待同步</p><button class="settings-row" data-action="sync">${icon('cloud')}<span><strong>立即同步</strong><small>保存离线练习记录</small></span><span class="arrow">${icon('chevron',16)}</span></button><button class="settings-row" data-action="exam-history">${icon('clock')}<span><strong>考试记录</strong><small>回顾成绩与每次作答</small></span><span class="arrow">${icon('chevron',16)}</span></button></section><section class="card"><div class="row">${icon('settings',21)}<h3>AI 模型设置</h3></div><p class="hint" id="profile-model-caption">${esc(modelCaption())}</p><button class="text-button wide mt-12" data-action="ai-settings">调整模型与推理强度 ${icon('arrow',16)}</button></section><section class="settings-group">${session.user.role==='admin'?`<details class="settings-disclosure"><summary>${icon('profile',20)} 添加朋友的账号</summary><form id="user-form"><label>账号</label><input name="username" required minlength="2" maxlength="30" placeholder="给朋友设置一个账号"><label>初始密码</label><input name="password" type="password" required minlength="8" maxlength="128"><button class="primary wide mt-18">创建独立账号</button></form></details>`:''}<details class="settings-disclosure"><summary>${icon('lock',20)} 修改密码</summary><form id="password-form"><label>原密码</label><input name="current" type="password" required maxlength="128" autocomplete="current-password"><label>新密码（至少 8 位）</label><input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"><button class="primary wide mt-18">保存新密码</button></form></details></section><p class="hint">题库、作答和对话按账号保存。背题位置保存在本机；共享题库可供朋友练习。</p><button class="secondary danger wide mt-24" data-action="logout">退出登录</button><p class="hint">退出将清除本机缓存，请先同步离线记录。</p>`;}
 function chatsView(chats=[]){return `<header class="top"><div class="brand"><span class="mark">${icon('chat',22)}</span>学习助教</div><span class="badge">文字 · 配图讲解</span></header><section class="chat-intro"><span class="kicker">把不理解的，问明白</span><h1 class="mt-12">从答案，<br>走向理解。</h1><p>解释概念、梳理步骤，<br>也可以用一张示意图讲清原理。</p><button class="primary" data-action="new-chat">${icon('plus',17)} 开始学习对话</button></section><div class="section"><h2>最近对话</h2><small>${chats.length} 个对话</small></div>${chats.length?chats.map(c=>`<button class="bank" data-chat="${esc(c.id)}"><span class="book">${icon('chat',22)}</span><div><h3 class="chat-title" title="${esc(c.title)}">${esc(c.title)}</h3>${c.subtitle?`<small class="chat-source">${esc(c.subtitle)}</small>`:''}<small>${new Date(c.created).toLocaleString('zh-CN')}</small></div><span class="arrow">${icon('chevron',16)}</span></button>`).join(''):empty('开始一段对话，或在题目解析里继续追问。')}`;}
 let selectionTools=null,chatQuotes={};
 let chatMedia=[],chatVisualMode='auto';const photoUrls=new Map(),photosLoading=new Set(),photoFailures=new Map();
@@ -126,7 +126,7 @@ async function pollChat(force=false){
 }
 
 let extra='';
-function render(){document.body.dataset.page=session?page:'login';if(!session){app.innerHTML=loginView();enhanceForms();return;}let body=({home:homeView,bank:bankView,study:studyView,import:importView,preview:previewView,'import-job':importJobView,'import-edit':candidateEditor,review:reviewView,practice:questionView,profile:profileView,'ai-settings':aiSettingsView,chats:()=>extra||chatsView(),chat:chatView,extra:()=>extra})[page]?.()??homeView();app.innerHTML=`<main class="shell page-${page}" id="main-content" tabindex="-1">${page==='practice'?'<p class="hint swipe-hint">左滑下一题 · 右滑上一题</p>':''}${body}</main>${nav()}`;if(exam&&page==='practice')updateClock();if(page==='chat'&&$('.chat-list'))$('.chat-list').dataset.renderKey=chatContentKey();enhanceForms();if(page==='chat')void loadPhotoImages();}
+function render(){document.body.dataset.page=session?page:'login';if(!session){app.innerHTML=loginView();enhanceForms();return;}let body=({home:homeView,bank:bankView,study:studyView,import:importView,preview:previewView,'import-job':importJobView,'import-edit':candidateEditor,review:reviewView,practice:questionView,profile:profileView,'ai-settings':aiSettingsView,chats:()=>extra||chatsView(),chat:chatView,extra:()=>extra})[page]?.()??homeView();if(page==='practice'){const end=body.indexOf('</header>')+9;body=body.slice(0,end)+'<div class="question-stage">'+body.slice(end)+'</div>';}app.innerHTML=`<main class="shell page-${page}" id="main-content" tabindex="-1">${page==='practice'?'<p class="hint swipe-hint">左滑下一题 · 右滑上一题</p>':''}${body}</main>${nav()}`;if(exam&&page==='practice')updateClock();if(page==='chat'&&$('.chat-list'))$('.chat-list').dataset.renderKey=chatContentKey();enhanceForms();if(page==='practice')prepareQuestionStage();if(page==='chat')void loadPhotoImages();}
 let chatReturn=null;
 function go(next){if(page==='chat'&&next!=='chat')chatReturn=null;selectionTools?.clear();pageSeq++;page=next;extra='';render();window.scrollTo(0,0);}
 async function openBank(id){selectedBank=id;exam=null;practice=null;go('bank');try{const c=await api('banks/'+id);cache[id]=c;save();if(page==='bank'&&selectedBank===id)render();}catch(e){if(!cache[id])toast(e.message);}}
@@ -144,40 +144,56 @@ async function pollAnalysis(){
 
 function startPractice(qs,title){exam=null;const previous=title==='顺序练习'?progress[selectedBank]:null;const last=title==='顺序练习'&&!previous?records.filter(a=>qs.some(q=>q.id===a.question_id)).sort((a,b)=>b.created-a.created)[0]:null;let index=previous?Math.max(0,qs.findIndex(q=>q.id===previous.questionId)):last?Math.min(qs.length-1,qs.findIndex(q=>q.id===last.question_id)+1):0;practice={qs,index,answers:previous?.answers??{},results:previous?.results??{},recordIds:previous?.recordIds??{},title};go('practice');}
 function setAnswer(a){const q=practice.qs[practice.index];practice.answers[q.id]=a;if(exam){exam.answers={...practice.answers};localStorage.setItem(key('exam:'+exam.id),JSON.stringify(exam));clearTimeout(setAnswer.timer);setAnswer.timer=setTimeout(()=>saveExam().catch(e=>toast(e.message)),500);}else save();}
-// Swipe only after a deliberate horizontal gesture; native vertical scrolling stays available.
+// Pointer events + declared pan-y surfaces keep Android from cancelling horizontal drags.
 let questionSwipe=null,swipeClickUntil=0;
+const reduceQuestionMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function hasSwipeSelection(target){const selection=window.getSelection();if(!selection?.toString())return false;try{return selection.getRangeAt(0).intersectsNode(target);}catch{return false;}}
 function swipeBlocked(target){
- if(target.closest('input,textarea,select,a,[contenteditable],dialog,.number-grid,.top,.actions,button:not([data-option])'))return true;
- for(let el=target;el&&el!==app;el=el.parentElement){if(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;}
- return !!window.getSelection()?.toString();
+ if(target.closest('input:not([readonly]),textarea:not([readonly]),select,a,[contenteditable],dialog,.number-grid,.top,.actions,button:not([data-option])'))return true;
+ for(let el=target;el&&el!==app;el=el.parentElement)if(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;
+ return hasSwipeSelection(target);
 }
-app.addEventListener('touchstart',e=>{
- questionSwipe=null;
- if(page!=='practice'||!practice||e.touches.length!==1||swipeBlocked(e.target))return;
- const t=e.touches[0];if(t.clientX<24||t.clientX>innerWidth-24)return;
- questionSwipe={x:t.clientX,y:t.clientY,id:t.identifier,time:Date.now(),practice,index:practice.index,horizontal:false};
-},{passive:true});
-app.addEventListener('touchmove',e=>{
- const g=questionSwipe;if(!g)return;
- if(e.touches.length!==1||window.getSelection()?.toString()){questionSwipe=null;return;}
- const t=e.touches[0],dx=Math.abs(t.clientX-g.x),dy=Math.abs(t.clientY-g.y);
- if(!g.horizontal){if(dy>12&&dy>=dx){questionSwipe=null;return;}if(dx>18&&dx>dy*1.7)g.horizontal=true;}
- if(g.horizontal&&e.cancelable)e.preventDefault();
-},{passive:false});
-app.addEventListener('touchcancel',()=>{questionSwipe=null;},{passive:true});
-app.addEventListener('touchend',e=>{
- const g=questionSwipe;questionSwipe=null;if(!g||!g.horizontal)return;
- swipeClickUntil=Date.now()+450;
- const t=[...e.changedTouches].find(t=>t.identifier===g.id);
- if(!t||e.touches.length||page!=='practice'||practice!==g.practice||practice.index!==g.index||Date.now()-g.time>900||window.getSelection()?.toString())return;
- const dx=t.clientX-g.x,dy=t.clientY-g.y;
- if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.7)return;
- const delta=dx<0?1:-1;
- if(practice.index+delta<0||practice.index+delta>=practice.qs.length){toast(delta<0?'已经是第一题':'已经是最后一题');return;}
- movePractice(delta);
-},{passive:true});
+function prepareQuestionStage(){const stage=$('.question-stage');if(!stage)return;for(const el of stage.querySelectorAll('.question,.answer,.option,textarea[readonly]'))if(!el.querySelector('.math-expression,.math-scroll')&&!(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(getComputedStyle(el).overflowX)))el.classList.add('swipe-surface');}
+function animateQuestionEntry(delta){if(!delta)return;const stage=$('.question-stage');if(!stage||reduceQuestionMotion()||!stage.animate)return;stage.animate([{transform:'translateX('+(delta>0?36:-36)+'px)',opacity:.45},{transform:'translateX(0)',opacity:1}],{duration:190,easing:'cubic-bezier(.2,.75,.25,1)'});}
+function resetQuestionDrag(g){if(!g?.stage)return;const stage=g.stage,from=stage.style.transform;stage.classList.remove('is-dragging');stage.style.removeProperty('transform');stage.style.removeProperty('opacity');if(from&&stage.isConnected&&!reduceQuestionMotion()&&stage.animate)stage.animate([{transform:from},{transform:'translateX(0)'}],{duration:160,easing:'cubic-bezier(.2,.75,.25,1)'});}
+function cancelQuestionSwipe(){const g=questionSwipe;questionSwipe=null;resetQuestionDrag(g);if(g?.horizontal)swipeClickUntil=Date.now()+300;}
+function beginQuestionSwipe(target,t,id){
+ cancelQuestionSwipe();if(page!=='practice'||!practice?.qs.length||swipeBlocked(target)||t.clientX<16||t.clientX>innerWidth-16)return;
+ const stage=$('.question-stage');stage?.getAnimations?.().forEach(a=>a.cancel());
+ questionSwipe={target,stage,x:t.clientX,y:t.clientY,id,time:performance.now(),practice,index:practice.index,horizontal:false};
+}
+function dragQuestionSwipe(e,t,id){
+ const g=questionSwipe;if(!g||g.id!==id)return;
+ if(page!=='practice'||practice!==g.practice||practice.index!==g.index||!g.stage?.isConnected){cancelQuestionSwipe();return;}
+ const dx=t.clientX-g.x,dy=t.clientY-g.y,ax=Math.abs(dx),ay=Math.abs(dy);
+ if(!g.horizontal){if(hasSwipeSelection(g.target)){cancelQuestionSwipe();return;}if(ay>12&&ay>=ax){cancelQuestionSwipe();return;}if(ax<12||ax<ay*1.2)return;g.horizontal=true;g.stage.classList.add('is-dragging');try{if(e.pointerId!==undefined)g.stage.setPointerCapture(e.pointerId);}catch{}}
+ if(e.cancelable)e.preventDefault();const edge=(dx>0&&g.index===0)||(dx<0&&g.index===practice.qs.length-1),distance=Math.max(-innerWidth*.36,Math.min(innerWidth*.36,dx*(edge ? .16 : .65)));
+ if(!reduceQuestionMotion()){g.stage.style.transform='translateX('+distance+'px)';g.stage.style.opacity=String(1-Math.min(.18,ax/innerWidth*.2));}
+}
+function endQuestionSwipe(t,id){
+ const g=questionSwipe;if(!g||g.id!==id)return;questionSwipe=null;
+ if(!g.horizontal){resetQuestionDrag(g);return;}swipeClickUntil=Date.now()+300;
+ if(page!=='practice'||practice!==g.practice||practice.index!==g.index||!g.stage?.isConnected){resetQuestionDrag(g);return;}
+ const dx=t.clientX-g.x,dy=t.clientY-g.y,duration=Math.max(1,performance.now()-g.time),distance=Math.abs(dx),threshold=Math.max(36,Math.min(48,innerWidth*.1));
+ if(Math.abs(dx)<Math.abs(dy)*1.2||!(distance>=threshold||(distance>=32&&distance/duration>=.45))){resetQuestionDrag(g);return;}
+ const delta=dx<0?1:-1;if(g.index+delta<0||g.index+delta>=practice.qs.length){resetQuestionDrag(g);toast(delta<0?'已经是第一题':'已经是最后一题');return;}
+ g.stage.classList.remove('is-dragging');movePractice(delta);
+}
+if(window.PointerEvent){
+ app.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;if(!e.isPrimary){cancelQuestionSwipe();return;}beginQuestionSwipe(e.target,e,e.pointerId);},true);
+ app.addEventListener('pointermove',e=>dragQuestionSwipe(e,e,e.pointerId),{passive:false});
+ app.addEventListener('pointerup',e=>endQuestionSwipe(e,e.pointerId));
+ app.addEventListener('pointercancel',cancelQuestionSwipe);
+ app.addEventListener('lostpointercapture',e=>{if(questionSwipe?.id===e.pointerId&&e.target===questionSwipe.stage&&!questionSwipe.stage.hasPointerCapture(e.pointerId))cancelQuestionSwipe();});
+}else{
+ app.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancelQuestionSwipe();return;}beginQuestionSwipe(e.target,e.touches[0],e.touches[0].identifier);},{passive:true});
+ app.addEventListener('touchmove',e=>{if(e.touches.length!==1){cancelQuestionSwipe();return;}dragQuestionSwipe(e,e.touches[0],e.touches[0].identifier);},{passive:false});
+ app.addEventListener('touchend',e=>{if(e.touches.length){cancelQuestionSwipe();return;}const g=questionSwipe,t=[...e.changedTouches].find(t=>t.identifier===g?.id);if(t)endQuestionSwipe(t,t.identifier);},{passive:true});
+ app.addEventListener('touchcancel',cancelQuestionSwipe,{passive:true});
+}
+window.addEventListener('blur',cancelQuestionSwipe);
 app.addEventListener('click',e=>{if(Date.now()<swipeClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
-function movePractice(delta){collectText();practice.index=Math.max(0,Math.min(practice.qs.length-1,practice.index+delta));if(practice.mode==='memorize'){practice.revealed=false;practice.completed=false;}save();render();window.scrollTo(0,0);}
+function movePractice(delta){collectText();practice.index=Math.max(0,Math.min(practice.qs.length-1,practice.index+delta));if(practice.mode==='memorize'){practice.revealed=false;practice.completed=false;}save();render();window.scrollTo(0,0);animateQuestionEntry(delta);}
 function collectText(){const t=$('#answer-text');if(t){const q=practice.qs[practice.index];setAnswer(q.type==='blank'?t.value.split('|').map(s=>s.trim()):[t.value]);}}
 function recordAnswer(selfScore){collectText();const q=practice.qs[practice.index],a=practice.answers[q.id]??[];if(!a.length||a.every(s=>!s.trim()))throw Error('请先作答');const result=calc(q,a,selfScore);practice.results[q.id]=result;const previous=practice.recordIds??={};const oldId=previous[q.id],oldRecord=records.find(r=>r.id===oldId)??queue.find(r=>r.id===oldId);const id=oldId&&oldRecord&&JSON.stringify(oldRecord.answer)===JSON.stringify(a)?oldId:uuid();previous[q.id]=id;records=records.filter(r=>r.id!==id);queue=queue.filter(r=>r.id!==id);const row={id,question_id:q.id,questionId:q.id,answer:a,result,created:Date.now(),...(selfScore===undefined?{}:{selfScore})};records.push(row);queue.push(row);save();void sync();render();}
 async function saveExam(){if(!exam||exam.submitted)return;await api('exams/'+exam.id,{method:'PUT',body:{answers:practice.answers}});}
@@ -230,7 +246,7 @@ app.addEventListener('click',async e=>{const btn=e.target.closest('button');if(!
  if(btn.dataset.chapter)return startPractice(cache[selectedBank].questions.filter(q=>q.chapter===btn.dataset.chapter),btn.dataset.chapter);
  if(btn.dataset.review){const qs=allQuestions().filter(q=>btn.dataset.review==='favorite'?favorites.includes(q.id):latest().get(q.id)?.result.correct===false);startPractice(qs,btn.dataset.review==='favorite'?'收藏练习':'错题重练');return;}
  if(btn.dataset.option){const q=practice.qs[practice.index],a=practice.answers[q.id]??[];setAnswer(q.type==='multiple'?(a.includes(btn.dataset.option)?a.filter(x=>x!==btn.dataset.option):[...a,btn.dataset.option]):[btn.dataset.option]);render();return;}
- if(btn.dataset.index!==undefined){collectText();practice.index=Number(btn.dataset.index);if(practice.mode==='memorize'){practice.revealed=false;practice.completed=false;}save();render();return;}
+ if(btn.dataset.index!==undefined){collectText();const previousIndex=practice.index;practice.index=Number(btn.dataset.index);if(practice.mode==='memorize'){practice.revealed=false;practice.completed=false;}save();render();animateQuestionEntry(practice.index-previousIndex);return;}
  if(btn.dataset.self!==undefined)return recordAnswer(Number(btn.dataset.self));
  if(btn.dataset.scoreAttempt){await api('attempts/'+encodeURIComponent(btn.dataset.scoreAttempt)+'/self-score',{method:'POST',body:{score:Number(btn.dataset.scoreValue)}});await sync();await openExam(btn.dataset.scoreExam);toast('自评分数已更新');return;}
  if(btn.dataset.chat)return await openChat(btn.dataset.chat);
@@ -238,7 +254,7 @@ app.addEventListener('click',async e=>{const btn=e.target.closest('button');if(!
  if(btn.dataset.editCandidate!==undefined){rememberPreviewForm();previewEditIndex=Number(btn.dataset.editCandidate);go('import-edit');return;}
  if(btn.dataset.removeCandidate!==undefined){if(!confirm('从本次导入中移除此题？'))return;rememberPreviewForm();const list=candidateList();list.splice(Number(btn.dataset.removeCandidate),1);preview.candidates=list;previewPage=Math.min(previewPage,Math.max(0,Math.ceil(list.length/12)-1));render();return;}
  if(btn.dataset.previewPage!==undefined){rememberPreviewForm();previewPage=Number(btn.dataset.previewPage);render();window.scrollTo(0,0);return;}
- if(btn.dataset.memorizeRating&&practice?.mode==='memorize'){const q=practice.qs[practice.index];practice.ratings[q.id]=btn.dataset.memorizeRating;if(practice.index<practice.qs.length-1)practice.index++;else practice.completed=true;practice.revealed=false;save();render();window.scrollTo(0,0);return;}
+ if(btn.dataset.memorizeRating&&practice?.mode==='memorize'){const previousIndex=practice.index,q=practice.qs[practice.index];practice.ratings[q.id]=btn.dataset.memorizeRating;if(practice.index<practice.qs.length-1)practice.index++;else practice.completed=true;practice.revealed=false;save();render();window.scrollTo(0,0);animateQuestionEntry(practice.index-previousIndex);return;}
  const action=btn.dataset.action;
  if(action==='resume-study'){const b=banks.find(b=>memorization[b.id]||progress[b.id])??banks[0];if(b)return await openBank(b.id);}
 
