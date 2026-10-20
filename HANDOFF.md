@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前服务端 v0.12.3，APK v0.12.2）
+# 掌心刷题交接（当前服务端 v0.12.4，APK v0.12.2）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -176,3 +176,11 @@ loadPhotoImages改为鉴权fetch→FileReader data URL，不依赖blob URL；20�
 无结果用PHOTO_NOT_FOUND并记录topic/license原因；只有这类无结果才尝试后续检索，网络错误不伪装成授权不足。终态错误按实际原因给出。新增3项回归：设备主体、部件请求的参考标记、无匹配与许可缺失区分。86项测试、配图浏览器回归通过。真实检索原失败词找到A solenoid actuated pneumatic butterfly valve.jpg。仅重新排队该失败任务，不改正文；私有目录在线备份在部署前完成。
 
 仅服务端更新到0.12.3，不构建重复APK；客户端仍0.12.2/versionCode21。无需用户反复安装APK。
+
+## v0.12.4：生产图片发送404根因修复
+
+生产私有数据根在隐藏父目录下；旧绝对路径sendFile在Express/send默认dotfile检查下返回404，尽管文件存在、JPEG正常。普通/tmp测试漏掉这一差异。修复为res.sendFile(image.filename,{root:directory,dotfiles:'deny'})，根目录固定且filename经已有missing/filePath校验，不把数据目录作为静态资源开放。
+
+先把visuals.test和visuals-browser-test的dataDir改为.private子目录；旧实现验证下载断言404而非200，修复后86项测试和配图浏览器通过。真实生产HTTPS带鉴权GET修复前404且返回21字节错误正文；部署后实测200、image/jpeg、275949字节及有效JPEG文件头。诊断短期会话只用于下载验证并在finally撤销，不改密码或用户。无前端/原生改动，客户端仍v0.12.2/versionCode21，不必再次安装APK。
+
+升级前私有数据库在线备份“图片发送接口修复前_v0.12.3.sqlite”。不改题库、正文或照片检索结果，原有失败页面需重新加载图片或重启应用以清除内存失败状态。
