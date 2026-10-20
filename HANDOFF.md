@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前服务端 v0.12.4，APK v0.12.2）
+# 掌心刷题交接（当前 v0.13.0）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -184,3 +184,11 @@ loadPhotoImages改为鉴权fetch→FileReader data URL，不依赖blob URL；20�
 先把visuals.test和visuals-browser-test的dataDir改为.private子目录；旧实现验证下载断言404而非200，修复后86项测试和配图浏览器通过。真实生产HTTPS带鉴权GET修复前404且返回21字节错误正文；部署后实测200、image/jpeg、275949字节及有效JPEG文件头。诊断短期会话只用于下载验证并在finally撤销，不改密码或用户。无前端/原生改动，客户端仍v0.12.2/versionCode21，不必再次安装APK。
 
 升级前私有数据库在线备份“图片发送接口修复前_v0.12.3.sqlite”。不改题库、正文或照片检索结果，原有失败页面需重新加载图片或重启应用以清除内存失败状态。
+
+## v0.13.0：专业设备产品图源与公开图库召回
+
+最近两次失败query=dual chamber orifice fitting / gas slam shut valve cutaway。不是图片接口404，根因是Commons覆盖不足。新增reference-photos组合provider作为chat-media默认source，保留photoProvider注入。核验目录目前2类：Daniel Senior双腔孔板装置、Fisher OSE切断阀；只有类别命中才用该对应产品图，非任意URL搜索。safeOfficialImageUrl限定完整https主机/路径/查询，无凭据/端口；每次重定向重新校验，最大6MB/15秒、图片字节签名校验。厂商失败回退Commons，其他查询直接Commons。新增类型可在officialProducts中经人工核验后扩展，不能承诺全网覆盖。
+
+items新增sourceKind/referenceNote，保留matchedQuery/broadened和来源作者字段。官方图片license明确“未声明开放许可”，licenseUrl指向实际官方产品页（界面文案为官方产品页与版权信息，不把产品页称作许可证）；不声称取得开放复用授权。renderer分别显示厂商参考与开放许可图。客户端下载仍走带鉴权私有缓存API；保留root+相对文件名的隐藏目录修复。Commons候选6→20，description500→1500，设备名词增加fitting/transmitter/flowmeter；不降低无关图与三/四通校验。
+
+新增reference-photos测试覆盖类别命中、回退、地址/重定向安全、版权分流；配图浏览器增加厂商卡片/非开放许可/历史展示。90项自动测试与配图浏览器通过。真实下载Daniel可能按服务端协商返回WebP，按字节识别并保存，不依赖URL扩展名；Emerson返回PNG。两条历史失败任务在升级后重新排队。APK0.13.0/versionCode22，同签名；未连接真机。

@@ -1,8 +1,18 @@
-# 掌心刷题 v0.12.4（服务端修复，APK 沿用 v0.12.2）
+# 掌心刷题 v0.13.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.12.2 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.12.2)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.13.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.13.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.13.0：扩充专业设备图源
+
+过去只检索Wikimedia Commons，且每词仅取6个候选，专业工业设备覆盖不足。本版公开图库候选增至20个、提高可用于相关性判断的说明长度；另外加入经过人工核验的厂商产品参考目录。目前补充两类：Daniel Senior双腔孔板装置、Emerson/Fisher OSE燃气紧急切断阀。目录是可扩展的核验产品列表，不是全网任意抓图，也不意味着所有型号均有照片。
+
+已知类别优先取对应官方产品图，下载失败再尝试公开图库；其他类别继续公开图库检索。厂商产品页和图片地址固定并经过核验，不接受模型提供的URL，重定向也不能跳出已核验地址。保留大小、格式、超时、鉴权、缓存淘汰及私有目录发送修复。
+
+厂商图单独显示“厂商产品参考”“未声明开放许可”，附官方产品页和版权信息，不把它当CC图片、不保证与你的型号/现场相同，也不冒充剖面图。Wikimedia图片仍展示实际作者及开放许可。AI检索提示要求设备主体用通用名称，部件细节放图注。
+
+真实失败的dual chamber orifice fitting和gas slam shut valve cutaway已验证可下载并正确解码官方产品图。依据：[Daniel官方产品页](https://daniel.com/?page_id=2787)、[Fisher OSE官方产品页](https://www.emerson.com/en/final-control/products/fisher-ose)。90项测试和配图浏览器回归通过；APK versionCode22，同签名，未连接安卓真机。旧APK也能显示下载后的图，建议升级以清楚区分厂商参考和开放许可图。
 
 ## v0.12.4：修复生产环境图片接口404
 
@@ -177,13 +187,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.12.2 的 `versionCode=21`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.13.0 的 `versionCode=22`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.12.2.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.13.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
