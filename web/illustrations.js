@@ -1,3 +1,4 @@
+export function visualGuide(v){return{learningGoal:typeof v.learningGoal==='string'?v.learningGoal.slice(0,240):'',readingSteps:Array.isArray(v.readingSteps)?v.readingSteps.filter(s=>typeof s==='string').slice(0,4).map(s=>s.slice(0,220)):[]};}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const color=v=>{if(v==='none'||/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v))return v;throw Error('示意图颜色无效');};
 const num=(v,min,max)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)throw Error('示意图坐标或尺寸无效');return v;};
@@ -14,7 +15,7 @@ export function validateIllustration(v){
   if(e.kind==='polygon'){if(!Array.isArray(e.points)||e.points.length<3||e.points.length>30)throw Error('多边形无效');o.points=e.points.map(p=>{if(!Array.isArray(p)||p.length!==2)throw Error('多边形坐标无效');return [xy(p[0]),xy(p[1])];});}
   if(e.kind==='path'){if(typeof e.d!=='string'||e.d.length>2600||!/^[Mm][\d\s.,+\-MmLlHhVvCcSsQqTtAaZzEe]*$/.test(e.d)||!e.d.match(/[MmLlHhVvCcSsQqTtAaZz]/))throw Error('路径无效');const ns=e.d.match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/gi)??[];if(ns.length>500||ns.some(n=>!Number.isFinite(Number(n))||Math.abs(Number(n))>3000))throw Error('路径坐标超限');o.d=e.d;}
   return o;
- });return{type:'illustration',title:v.title.trim(),width,height,elements,caption:String(v.caption??'AI 生成的简化教学示意图，非现场实拍。').slice(0,500)};
+ });return{...visualGuide(v),type:'illustration',title:v.title.trim(),width,height,elements,caption:String(v.caption??'AI 生成的简化教学示意图，非现场实拍。').slice(0,500)};
 }
 export function illustrationSvg(value,identity='scene'){const d=validateIllustration(value),id='il-'+String(identity).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,90);const content=d.elements.map(e=>{if(e.kind==='text'){const lines=e.text.split('\n');return `<text x="${e.x}" y="${e.y}" text-anchor="${e.anchor}" font-size="${e.size}" font-family="sans-serif" fill="${e.fill}">${lines.map((line,i)=>`<tspan x="${e.x}" dy="${i?e.size*1.4:0}">${esc(line)}</tspan>`).join('')}</text>`;}
  const style=`fill="${e.fill}" stroke="${e.stroke}" stroke-width="${e.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"`;
@@ -25,5 +26,5 @@ export function illustrationSvg(value,identity='scene'){const d=validateIllustra
  if(e.kind==='polygon')return `<polygon points="${e.points.map(p=>p.join(',')).join(' ')}" ${style}/>`;
  return `<path d="${e.d}" ${style}/>`;
  }).join('');return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.width} ${d.height}" role="img" aria-labelledby="${id}-title"><title id="${id}-title">${esc(d.title)} · AI生成示意图</title><defs><marker id="${id}-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#a44f39"/></marker></defs><rect width="${d.width}" height="${d.height}" fill="#fffefa"/>${content}</svg>`;}
-export function validatePhotoRequest(v){if(!v||typeof v.query!=='string'||!v.query.trim()||v.query.length>140||/[\u0000-\u001f]/.test(v.query))throw Error('照片检索主题无效');return{query:v.query.trim(),title:typeof v.title==='string'?v.title.slice(0,100):'现场/实物参考照片',caption:typeof v.caption==='string'?v.caption.slice(0,300):''};}
+export function validatePhotoRequest(v){if(!v||typeof v.query!=='string'||!v.query.trim()||v.query.length>140||/[\u0000-\u001f]/.test(v.query))throw Error('照片检索主题无效');return{...visualGuide(v),purpose:['exterior','internal','process','comparison'].includes(v.purpose)?v.purpose:'exterior',query:v.query.trim(),title:typeof v.title==='string'?v.title.slice(0,100):'现场/实物参考照片',caption:typeof v.caption==='string'?v.caption.slice(0,300):''};}
 export function photoRequests(text){const out=[];let seen=0;for(const m of String(text).matchAll(/```(diagram|photo)[ \t]*\r?\n([\s\S]*?)```/gi)){if(++seen>2)break;try{if(m[1].toLowerCase()!=='photo'||m[2].length>2000)continue;out.push(validatePhotoRequest(JSON.parse(m[2])));}catch{}}return out;}

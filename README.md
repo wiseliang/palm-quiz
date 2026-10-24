@@ -1,8 +1,16 @@
-# 掌心刷题 v0.13.1
+# 掌心刷题 v0.14.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.13.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.13.1)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.14.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.14.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.14.0：配图与考点对齐
+
+修复把结构专用题配成普通设备外观图的问题。照片检索保留通数、单双腔、阀型和指定品牌/型号，禁止退化为普通同类设备；厂商目录只在主题条件匹配时使用。外观照片不能代替内部剖面、流路或动作原理图，缺少匹配来源时明确提示改画示意图。
+
+教学图新增“本图对应考点”和编号读图说明，要求图上标注与图外解释逐一对应；状态比较使用并排状态和统一颜色，动作与介质流向分开标注。实物照片显示通用观察提示及适用范围，不声称模型已查看检索照片的像素。历史可识别的跨类别泛化图和外观代剖面图会隐藏，保留对话正文；点击“按本题考点重新画图讲解”在原对话中发起新图解。
+
+真实模型的压力表内部结构图已验证包含考点、部件编号与逐步读图说明；手机默认完整显示示意图，可放大看细节。93项自动测试通过，配图浏览器回归验证重新画图、设置持久化、照片鉴权/重试/放大、历史和四种屏宽。APK v0.14.0 / versionCode24，沿用签名；尚未连接安卓真机。网页刷新生效，APK需覆盖安装。来源标题与说明匹配属于元数据筛选，不能保证每张照片视觉细节都与题目一致；AI生成图仍是简化教学示意。
 
 ## v0.13.1：触控切题修复与轻量动画
 
@@ -195,13 +203,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.13.1 的 `versionCode=23`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.14.0 的 `versionCode=24`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.13.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.14.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
