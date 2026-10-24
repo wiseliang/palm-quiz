@@ -1,8 +1,16 @@
-# 掌心刷题 v0.14.1
+# 掌心刷题 v0.15.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.14.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.14.1)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.15.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.15.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.15.0：详细图解与部件高亮
+
+针对仅画轮廓、名词多而推理少的问题，结构/原理/比较题默认按整体位置、关键局部剖面、必要的动作前后或类型对比组织图面；手机优先上下分区。图中画出实际起作用的接触面、间隙、通道或锁紧配合，图外说明部件位置和作用、4至8步动作因果、如何对应原题答案和容易混淆之处。不会为增加细节编造无法确定的具体型号构造。
+
+新增可点选高亮的部件作用说明，点选时突出对应图形，再点一次恢复；旧图缺少部件关联时仍正常显示。图例单独显示，曲线支持箭头和虚线；修复箭头尖颜色固定、与介质流向线颜色不一致的问题。结构图容量上限由60个元素调整为140个，单图JSON上限64,000字符，保留脚本、外链、颜色、部件引用及尺寸校验。所有示意图新增“看不懂，拆开详细讲解”，在当前题目和对话中重新画图，不改写旧回答。继续保留同类实物参考与照片缺失自动补图。
+
+99项自动测试和配图浏览器验证通过，覆盖部件高亮/恢复、详细追问、图例/答案对应、曲线箭头配色、较大图解和安全校验，兼容320/360/412/768px。安全审计0漏洞。APK v0.15.0 / versionCode26，沿用签名；未连接安卓真机。网页刷新生效，APK覆盖安装更新内置页面。新绘制的图可使用详细字段；旧图可点击详解重新生成。
 
 ## v0.14.1：同类实物参考与教学图兜底
 
@@ -211,13 +219,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.14.1 的 `versionCode=25`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.15.0 的 `versionCode=26`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.14.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.15.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
@@ -254,3 +262,5 @@ v0.14.0提交e942608的仓库检查在npm audit --audit-level=moderate失败；�
 已将multer精确升级至2.5.0，通过锁文件将Express间接依赖body-parser升级至2.4.0（同步其qs依赖至6.16.1）。保留原安全门槛，没有忽略漏洞或跳过审计。本地npm audit已为0漏洞，93项测试通过。服务端依赖更新，APK内置资源没有变化，无需重新安装APK。
 
 依据：[失败检查日志](https://github.com/wiseliang/palm-quiz/actions/runs/40093205278)、[body-parser公告](https://github.com/advisories/GHSA-27r3-jxmh-p828)、[multer公告](https://github.com/advisories/GHSA-q7qp-rjg7-q26m)。
+
+真实模型验收：捕获的压力表详图包含69个图形元素、5个关键部件和5步读图说明；修复粗曲线表示管壁时被旧线宽上限12拒绝的问题，允许受限的粗线绘制。已将真实输出加入回归样例，并回放验证完整图、部件高亮与答案对应显示。

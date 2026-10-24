@@ -1,0 +1,824 @@
+{
+  "type": "illustration",
+  "title": "弹簧管压力表内部结构剖面示意",
+  "width": 1000,
+  "height": 1150,
+  "learningGoal": "认识压力接口、弯曲弹簧管、传动机构与指针，并理解压力如何转换为指针转动",
+  "components": [
+    {
+      "id": "inlet",
+      "label": "① 压力接口",
+      "role": "位于表体下方，内部通道与弹簧管固定端连通，把被测压力引入管内。"
+    },
+    {
+      "id": "tube",
+      "label": "② 弯曲弹簧管",
+      "role": "位于表壳内部，为具有扁椭圆截面的中空弯管；固定端接压力接口，自由端封闭，压力升高时产生展开趋势。"
+    },
+    {
+      "id": "link",
+      "label": "③ 连杆",
+      "role": "连接弹簧管自由端与扇形齿轮机构，把自由端的小位移传给传动机构。"
+    },
+    {
+      "id": "gear",
+      "label": "④ 齿轮传动机构",
+      "role": "扇形齿轮与指针轴小齿轮啮合，将连杆运动转换为指针轴转动。"
+    },
+    {
+      "id": "pointer",
+      "label": "⑤ 指针与指针轴",
+      "role": "位于表盘中心，通过指针轴接受传动机构运动，以指针角度表示压力。"
+    }
+  ],
+  "legend": [
+    {
+      "color": "#2563eb",
+      "label": "蓝色实线箭头：压力介质进入方向"
+    },
+    {
+      "color": "#ea580c",
+      "label": "橙色虚线箭头：机械运动示意，位移经夸大"
+    },
+    {
+      "color": "#b7791f",
+      "label": "金黄色：弹簧管管壁；浅黄色：管内空间"
+    },
+    {
+      "color": "#64748b",
+      "label": "灰蓝色：连杆和齿轮传动零件"
+    }
+  ],
+  "readingSteps": [
+    "看上区底部①压力接口→介质沿内部通道进入②弹簧管→管内承受被测压力。",
+    "看上区②弯曲弹簧管→固定端不动、封闭自由端产生位移→位移传至③连杆。",
+    "看下区左侧管截面→管腔为扁椭圆形，受压后趋向变圆→弯管整体产生展开趋势。",
+    "看下区右侧③连杆→连杆带动④扇形齿轮绕支点摆动→与其啮合的小齿轮转动。",
+    "看④小齿轮及⑤指针轴→指针轴带动指针偏转→在刻度盘上表示压力。"
+  ],
+  "answerLink": "从①通入压力，②把压力变化转换为自由端位移，③④传递并放大运动，最终⑤指针偏转，构成本题要求的内部结构与工作关系。",
+  "misconception": "介质只进入压力接口和弹簧管内腔，不流经齿轮。上区为去掉表盘后的内部视图，指针以位置示意叠加；下区为局部原理放大，齿形、尺寸、位移与安装位置均非厂家精确构造。",
+  "elements": [
+    {
+      "kind": "text",
+      "x": 40,
+      "y": 42,
+      "text": "A  整体内部：去掉表盘，显示主要部件",
+      "size": 28,
+      "fill": "#0f172a"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 440,
+      "cy": 300,
+      "rx": 260,
+      "ry": 235,
+      "fill": "#f8fafc",
+      "stroke": "#94a3b8",
+      "strokeWidth": 5
+    },
+    {
+      "kind": "ellipse",
+      "cx": 440,
+      "cy": 300,
+      "rx": 244,
+      "ry": 219,
+      "fill": "none",
+      "stroke": "#cbd5e1",
+      "strokeWidth": 2
+    },
+    {
+      "kind": "text",
+      "x": 205,
+      "y": 96,
+      "text": "表壳",
+      "size": 24,
+      "fill": "#475569"
+    },
+    {
+      "kind": "line",
+      "x1": 246,
+      "y1": 101,
+      "x2": 270,
+      "y2": 133,
+      "stroke": "#475569",
+      "strokeWidth": 2
+    },
+    {
+      "kind": "rect",
+      "x": 331,
+      "y": 477,
+      "width": 60,
+      "height": 113,
+      "fill": "#cbd5e1",
+      "stroke": "#475569",
+      "strokeWidth": 3,
+      "partId": "inlet"
+    },
+    {
+      "kind": "rect",
+      "x": 316,
+      "y": 510,
+      "width": 90,
+      "height": 28,
+      "fill": "#94a3b8",
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "inlet"
+    },
+    {
+      "kind": "rect",
+      "x": 351,
+      "y": 477,
+      "width": 20,
+      "height": 113,
+      "fill": "#dbeafe",
+      "stroke": "#2563eb",
+      "strokeWidth": 2,
+      "partId": "inlet"
+    },
+    {
+      "kind": "line",
+      "x1": 332,
+      "y1": 552,
+      "x2": 349,
+      "y2": 543,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "inlet"
+    },
+    {
+      "kind": "line",
+      "x1": 332,
+      "y1": 565,
+      "x2": 349,
+      "y2": 556,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "inlet"
+    },
+    {
+      "kind": "line",
+      "x1": 373,
+      "y1": 550,
+      "x2": 390,
+      "y2": 541,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "inlet"
+    },
+    {
+      "kind": "line",
+      "x1": 373,
+      "y1": 564,
+      "x2": 390,
+      "y2": 555,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "inlet"
+    },
+    {
+      "kind": "line",
+      "x1": 361,
+      "y1": 615,
+      "x2": 361,
+      "y2": 550,
+      "arrow": true,
+      "stroke": "#2563eb",
+      "strokeWidth": 5,
+      "partId": "inlet"
+    },
+    {
+      "kind": "text",
+      "x": 430,
+      "y": 580,
+      "text": "① 压力接口",
+      "size": 28,
+      "fill": "#0f172a",
+      "partId": "inlet"
+    },
+    {
+      "kind": "line",
+      "x1": 420,
+      "y1": 571,
+      "x2": 392,
+      "y2": 565,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "inlet"
+    },
+    {
+      "kind": "text",
+      "x": 220,
+      "y": 615,
+      "text": "介质入口",
+      "size": 24,
+      "fill": "#2563eb"
+    },
+    {
+      "kind": "path",
+      "d": "M 361 478 C 250 448 219 340 244 249 C 272 145 371 105 470 121 C 580 138 640 224 628 318 C 621 371 595 410 559 432",
+      "fill": "none",
+      "stroke": "#b7791f",
+      "strokeWidth": 38,
+      "partId": "tube"
+    },
+    {
+      "kind": "path",
+      "d": "M 361 478 C 250 448 219 340 244 249 C 272 145 371 105 470 121 C 580 138 640 224 628 318 C 621 371 595 410 559 432",
+      "fill": "none",
+      "stroke": "#fef3c7",
+      "strokeWidth": 23,
+      "partId": "tube"
+    },
+    {
+      "kind": "line",
+      "x1": 549,
+      "y1": 419,
+      "x2": 568,
+      "y2": 444,
+      "stroke": "#b7791f",
+      "strokeWidth": 8,
+      "partId": "tube"
+    },
+    {
+      "kind": "rect",
+      "x": 329,
+      "y": 462,
+      "width": 63,
+      "height": 31,
+      "rx": 4,
+      "fill": "#94a3b8",
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "text",
+      "x": 715,
+      "y": 177,
+      "text": "② 弯曲弹簧管",
+      "size": 28,
+      "fill": "#0f172a",
+      "partId": "tube"
+    },
+    {
+      "kind": "line",
+      "x1": 705,
+      "y1": 183,
+      "x2": 597,
+      "y2": 207,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "text",
+      "x": 52,
+      "y": 454,
+      "text": "固定端",
+      "size": 24,
+      "fill": "#475569",
+      "partId": "tube"
+    },
+    {
+      "kind": "line",
+      "x1": 135,
+      "y1": 450,
+      "x2": 330,
+      "y2": 476,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "text",
+      "x": 710,
+      "y": 460,
+      "text": "封闭自由端",
+      "size": 24,
+      "fill": "#475569",
+      "partId": "tube"
+    },
+    {
+      "kind": "line",
+      "x1": 700,
+      "y1": 451,
+      "x2": 568,
+      "y2": 433,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "path",
+      "d": "M 585 429 C 613 417 637 396 651 371",
+      "fill": "none",
+      "stroke": "#ea580c",
+      "strokeWidth": 4,
+      "dashed": true,
+      "arrow": true,
+      "partId": "tube"
+    },
+    {
+      "kind": "line",
+      "x1": 559,
+      "y1": 432,
+      "x2": 493,
+      "y2": 375,
+      "stroke": "#64748b",
+      "strokeWidth": 10,
+      "partId": "link"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 559,
+      "cy": 432,
+      "rx": 6,
+      "ry": 6,
+      "fill": "#ffffff",
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "link"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 493,
+      "cy": 375,
+      "rx": 6,
+      "ry": 6,
+      "fill": "#ffffff",
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "link"
+    },
+    {
+      "kind": "text",
+      "x": 715,
+      "y": 513,
+      "text": "③ 连杆",
+      "size": 28,
+      "fill": "#0f172a",
+      "partId": "link"
+    },
+    {
+      "kind": "line",
+      "x1": 700,
+      "y1": 503,
+      "x2": 525,
+      "y2": 404,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "link"
+    },
+    {
+      "kind": "path",
+      "d": "M 493 375 L 438 348 L 446 312 L 455 317 L 461 309 L 470 315 L 477 308 L 486 315 L 493 311 L 505 329 Z",
+      "fill": "#cbd5e1",
+      "stroke": "#64748b",
+      "strokeWidth": 3,
+      "partId": "gear"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 493,
+      "cy": 375,
+      "rx": 5,
+      "ry": 5,
+      "fill": "#475569",
+      "partId": "gear"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 440,
+      "cy": 300,
+      "rx": 15,
+      "ry": 15,
+      "fill": "#cbd5e1",
+      "stroke": "#64748b",
+      "strokeWidth": 5,
+      "partId": "gear"
+    },
+    {
+      "kind": "text",
+      "x": 715,
+      "y": 278,
+      "text": "④ 齿轮传动机构",
+      "size": 28,
+      "fill": "#0f172a",
+      "partId": "gear"
+    },
+    {
+      "kind": "line",
+      "x1": 705,
+      "y1": 285,
+      "x2": 484,
+      "y2": 335,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "gear"
+    },
+    {
+      "kind": "polygon",
+      "points": [
+        [
+          434,
+          306
+        ],
+        [
+          446,
+          294
+        ],
+        [
+          341,
+          211
+        ]
+      ],
+      "fill": "#dc2626",
+      "stroke": "#dc2626",
+      "strokeWidth": 2,
+      "partId": "pointer"
+    },
+    {
+      "kind": "line",
+      "x1": 440,
+      "y1": 300,
+      "x2": 468,
+      "y2": 323,
+      "stroke": "#dc2626",
+      "strokeWidth": 6,
+      "partId": "pointer"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 440,
+      "cy": 300,
+      "rx": 9,
+      "ry": 9,
+      "fill": "#334155",
+      "stroke": "#ffffff",
+      "strokeWidth": 2,
+      "partId": "pointer"
+    },
+    {
+      "kind": "text",
+      "x": 50,
+      "y": 188,
+      "text": "⑤ 指针与指针轴",
+      "size": 26,
+      "fill": "#0f172a",
+      "partId": "pointer"
+    },
+    {
+      "kind": "line",
+      "x1": 240,
+      "y1": 193,
+      "x2": 365,
+      "y2": 232,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "pointer"
+    },
+    {
+      "kind": "text",
+      "x": 50,
+      "y": 226,
+      "text": "指针叠加示意",
+      "size": 22,
+      "fill": "#64748b"
+    },
+    {
+      "kind": "line",
+      "x1": 40,
+      "y1": 650,
+      "x2": 960,
+      "y2": 650,
+      "stroke": "#cbd5e1",
+      "strokeWidth": 2
+    },
+    {
+      "kind": "text",
+      "x": 40,
+      "y": 694,
+      "text": "B  关键局部：管腔截面与机械传动",
+      "size": 28,
+      "fill": "#0f172a"
+    },
+    {
+      "kind": "text",
+      "x": 60,
+      "y": 747,
+      "text": "② 管壁横截面（非整根弯管）",
+      "size": 25,
+      "fill": "#0f172a",
+      "partId": "tube"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 175,
+      "cy": 818,
+      "rx": 82,
+      "ry": 29,
+      "fill": "#b7791f",
+      "stroke": "#b7791f",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 175,
+      "cy": 818,
+      "rx": 70,
+      "ry": 18,
+      "fill": "#fef3c7",
+      "stroke": "#b7791f",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 390,
+      "cy": 818,
+      "rx": 70,
+      "ry": 43,
+      "fill": "#b7791f",
+      "stroke": "#b7791f",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 390,
+      "cy": 818,
+      "rx": 58,
+      "ry": 31,
+      "fill": "#fef3c7",
+      "stroke": "#b7791f",
+      "strokeWidth": 2,
+      "partId": "tube"
+    },
+    {
+      "kind": "line",
+      "x1": 267,
+      "y1": 818,
+      "x2": 307,
+      "y2": 818,
+      "arrow": true,
+      "dashed": true,
+      "stroke": "#ea580c",
+      "strokeWidth": 4,
+      "partId": "tube"
+    },
+    {
+      "kind": "text",
+      "x": 175,
+      "y": 893,
+      "text": "压力较低",
+      "size": 24,
+      "anchor": "middle",
+      "fill": "#475569"
+    },
+    {
+      "kind": "text",
+      "x": 390,
+      "y": 893,
+      "text": "压力升高：趋向变圆",
+      "size": 24,
+      "anchor": "middle",
+      "fill": "#475569"
+    },
+    {
+      "kind": "text",
+      "x": 65,
+      "y": 947,
+      "text": "形变夸大；管腔始终封闭连通。",
+      "size": 23,
+      "fill": "#475569"
+    },
+    {
+      "kind": "text",
+      "x": 550,
+      "y": 747,
+      "text": "③④⑤ 位移转换为指针转动",
+      "size": 25,
+      "fill": "#0f172a"
+    },
+    {
+      "kind": "line",
+      "x1": 565,
+      "y1": 958,
+      "x2": 654,
+      "y2": 912,
+      "stroke": "#64748b",
+      "strokeWidth": 10,
+      "partId": "link"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 565,
+      "cy": 958,
+      "rx": 6,
+      "ry": 6,
+      "fill": "#ffffff",
+      "stroke": "#64748b",
+      "strokeWidth": 2,
+      "partId": "link"
+    },
+    {
+      "kind": "path",
+      "d": "M 654 912 L 695 821 L 708 826 L 714 817 L 726 821 L 731 811 L 743 815 L 750 805 L 762 810 L 770 802 L 780 811 L 788 805 L 800 817 Z",
+      "fill": "#cbd5e1",
+      "stroke": "#64748b",
+      "strokeWidth": 3,
+      "partId": "gear"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 654,
+      "cy": 912,
+      "rx": 8,
+      "ry": 8,
+      "fill": "#475569",
+      "partId": "gear"
+    },
+    {
+      "kind": "polygon",
+      "points": [
+        [
+          738,
+          785
+        ],
+        [
+          746,
+          785
+        ],
+        [
+          749,
+          775
+        ],
+        [
+          758,
+          778
+        ],
+        [
+          764,
+          770
+        ],
+        [
+          771,
+          777
+        ],
+        [
+          781,
+          774
+        ],
+        [
+          783,
+          784
+        ],
+        [
+          793,
+          787
+        ],
+        [
+          789,
+          797
+        ],
+        [
+          796,
+          804
+        ],
+        [
+          788,
+          811
+        ],
+        [
+          788,
+          820
+        ],
+        [
+          778,
+          821
+        ],
+        [
+          772,
+          830
+        ],
+        [
+          764,
+          824
+        ],
+        [
+          754,
+          827
+        ],
+        [
+          750,
+          817
+        ],
+        [
+          740,
+          815
+        ],
+        [
+          743,
+          805
+        ],
+        [
+          735,
+          798
+        ]
+      ],
+      "fill": "#cbd5e1",
+      "stroke": "#64748b",
+      "strokeWidth": 2,
+      "partId": "gear"
+    },
+    {
+      "kind": "line",
+      "x1": 765,
+      "y1": 800,
+      "x2": 839,
+      "y2": 752,
+      "stroke": "#dc2626",
+      "strokeWidth": 5,
+      "partId": "pointer"
+    },
+    {
+      "kind": "ellipse",
+      "cx": 765,
+      "cy": 800,
+      "rx": 7,
+      "ry": 7,
+      "fill": "#334155",
+      "partId": "pointer"
+    },
+    {
+      "kind": "text",
+      "x": 825,
+      "y": 873,
+      "text": "小齿轮及指针轴",
+      "size": 23,
+      "anchor": "middle",
+      "fill": "#0f172a",
+      "partId": "pointer"
+    },
+    {
+      "kind": "line",
+      "x1": 810,
+      "y1": 850,
+      "x2": 772,
+      "y2": 809,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "pointer"
+    },
+    {
+      "kind": "text",
+      "x": 752,
+      "y": 979,
+      "text": "扇形齿轮绕支点摆动",
+      "size": 23,
+      "anchor": "middle",
+      "fill": "#0f172a",
+      "partId": "gear"
+    },
+    {
+      "kind": "line",
+      "x1": 730,
+      "y1": 952,
+      "x2": 706,
+      "y2": 864,
+      "stroke": "#475569",
+      "strokeWidth": 2,
+      "partId": "gear"
+    },
+    {
+      "kind": "path",
+      "d": "M 602 940 C 620 925 630 910 632 892",
+      "fill": "none",
+      "stroke": "#ea580c",
+      "strokeWidth": 4,
+      "dashed": true,
+      "arrow": true,
+      "partId": "link"
+    },
+    {
+      "kind": "text",
+      "x": 40,
+      "y": 1050,
+      "text": "蓝色实线箭头：介质进入    橙色虚线箭头：机械运动",
+      "size": 24,
+      "fill": "#334155"
+    },
+    {
+      "kind": "text",
+      "x": 40,
+      "y": 1100,
+      "text": "简化范围：省略表盘、游丝、支架等；齿形与位移仅用于说明原理。",
+      "size": 23,
+      "fill": "#64748b"
+    }
+  ],
+  "caption": "AI生成的简化教学示意，非现场照片；不代表具体厂家构造，尺寸与形变不按比例。"
+}
