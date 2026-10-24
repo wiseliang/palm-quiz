@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前 v0.16.0）
+# 掌心刷题交接（当前 v0.16.1）
 
 交接日期：2026-10-15。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -256,3 +256,9 @@ v0.14.0提交e942608的仓库检查在npm audit --audit-level=moderate失败；�
 实现文件：web/learning.js共享判定、原文参数提取、筛选与间隔；learning-view.js专项目录及复习卡；app.js接入缓存、队列、人工纠正、追问与返回。server/learning-methods.mjs注册GET /banks/:id/learning、PUT .../classifications、POST .../classify和.../ratings。新增learning_classifications、learning_jobs、learning_ratings、learning_events四张表；全部按用户隔离并关联题目外键删除。AI结果校验完整性、源内容摘要及人工覆盖；复习事件幂等，旧离线事件不覆盖较新记录。学习用途与原教材taxonomy分开，不修改questions.data、答案或attempts。
 
 安卓ASSETS与离线浏览器资源集合已加入learning.js/learning-view.js。CI新增learning-browser-test；learning-live-smoke为明确调用真实模型的隔离脚本，不进入CI。初步分类是可纠正的学习建议；对缺失原答案、已有解析争议、改题后的人工标签均提示复核，不由分类过程补造答案或单位。同步队列新增localStorage备份及IndexedDB恢复合并，修复立即离线重开时异步落盘尚未完成的问题。
+
+## v0.16.1：参数数值保真
+
+在学习方式分类基础上补充数值格式校验，参数记忆卡完整保留负号、负数范围、科学计数法、分数与误差范围，避免局部数字被错误截取。109项自动测试通过，学习方式浏览器与原有回归保持通过。APK versionCode28，同签名。使用入口仍为“题库详情 → 按学习方式练习”。
+
+参数提取正则与遮罩共用规则；新增负号/区间/指数/分数/误差/复合单位等实际样例断言。已保留v0.16.0发布记录，当前建议安装v0.16.1。
