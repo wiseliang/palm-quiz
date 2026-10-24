@@ -1,8 +1,18 @@
-# 掌心刷题 v0.17.0
+# 掌心刷题 v0.18.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.17.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.17.0)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.18.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.18.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.18.0：逐题语义审核学习方式
+
+修复旧关键词规则把计算机归为运算、所有错误判断归为理解、作答数量和型号数字混入参数的问题。取消规则的高置信度跳过机制：规则结果只作候选，不能计入四个正式专项。联网进入学习方式或错题分类时，对当前范围自动排队逐题审核；错题范围仍仅包含最近一次答错的题目。
+
+分类以答对本题的实际学习行为为准：固定事实、名称定义、规定值、符号含义及固定步骤归记忆；因果机理与条件变化归理解；实际运算或给定工况推断归应用。只有需要记住的数值或实际解题数据才进入数字专项，题号、标准/型号、公式中的偶然数字及“列举三种”等作答要求不作为数字考点。
+
+每批最多25题，先逐题判定，再复核；主类及数字用途两轮一致，次要标签只取两轮共识、证据能逐字对应原题/原答案/已有解析且任务校验通过时才采用。分歧、低把握或缺证据的题目进入“待确认分类”，展示原因和证据，不用于正式专项复习。两轮模型审核仍可能出错，不承诺专业判断百分之百正确；手动确认保留、不会被覆盖。旧AI分类按策略版本失效，掌握记录保留。已有答案争议单独提醒，不由分类流程重写答案。
+
+117项单元测试通过，学习方式、错题分类、原题返回、滑动和改答同步浏览器回归通过；npm audit为0漏洞。APK v0.18.0 / versionCode30，沿用原签名，尚未连接安卓真机。网页刷新生效；安卓需要覆盖安装以更新内置页面及离线逻辑。
 
 ## v0.17.0：错题按学习方式复习
 
@@ -243,13 +253,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.17.0 的 `versionCode=29`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.18.0 的 `versionCode=30`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.17.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.18.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 

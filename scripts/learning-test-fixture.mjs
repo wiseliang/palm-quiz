@@ -1,0 +1,2 @@
+// Synthetic fixture labels for browser interactions, not production classification.
+export function fixtureLearning(q){const primary=/^计算(?:压力)?10/.test(q.question)?'apply':/解释密封|为什么需要密封/.test(q.question)?'understand':'memory';return{id:q.id,primary,methods:[primary],numericKind:q.numbers?.length?(primary==='apply'?'given':'parameter'):'none',tags:[],reason:'本测试题考查'+(primary==='apply'?'代入数据运算':primary==='understand'?'说明密封机理':'回忆固定知识'),confidence:.95,uncertain:false,evidence:[{field:'question',quote:q.question.slice(0,180)}]};}
