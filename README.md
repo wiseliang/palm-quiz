@@ -238,3 +238,11 @@ bash scripts/build-apk.sh
 | `test/` / `scripts/*browser-test.mjs` | 自动测试与浏览器回归 |
 
 [版本历史](docs/版本历史.md) · [设计说明](DESIGN.md) · [交接文档](HANDOFF.md)
+
+## 2026-10-24：GitHub安全审计失败修复
+
+v0.14.0提交e942608的仓库检查在npm audit --audit-level=moderate失败；此前npm ci和93项单元测试通过，浏览器步骤因该失败被跳过。审计命中body-parser 2.3.0和multer 2.4.0的高危拒绝服务漏洞，公告于2026-10-22发布。此前通过的检查不能代表当前漏洞库仍通过。
+
+已将multer精确升级至2.5.0，通过锁文件将Express间接依赖body-parser升级至2.4.0（同步其qs依赖至6.16.1）。保留原安全门槛，没有忽略漏洞或跳过审计。本地npm audit已为0漏洞，93项测试通过。服务端依赖更新，APK内置资源没有变化，无需重新安装APK。
+
+依据：[失败检查日志](https://github.com/wiseliang/palm-quiz/actions/runs/40093205278)、[body-parser公告](https://github.com/advisories/GHSA-27r3-jxmh-p828)、[multer公告](https://github.com/advisories/GHSA-q7qp-rjg7-q26m)。

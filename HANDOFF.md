@@ -210,3 +210,11 @@ question-stage包裹题目内容，页头/导航不参与移动。拖动最多�
 真实模型的压力表内部结构图已验证包含考点、部件编号与逐步读图说明；手机默认完整显示示意图，可放大看细节。93项自动测试通过，配图浏览器回归验证重新画图、设置持久化、照片鉴权/重试/放大、历史和四种屏宽。APK v0.14.0 / versionCode24，沿用签名；尚未连接安卓真机。网页刷新生效，APK需覆盖安装。来源标题与说明匹配属于元数据筛选，不能保证每张照片视觉细节都与题目一致；AI生成图仍是简化教学示意。
 
 实现位置：server/chat-diagrams.mjs（考点图解规范）、commons-photos.mjs/reference-photos.mjs（设备条件与照片能力限制）、chat-media.mjs（历史不兼容图过滤）、web/illustrations.js/diagrams.js（安全图解字段）、app.js（重新画图）。无数据库结构变更；历史过滤只影响API展示，不删除媒体文件或改写旧回答。与旧客户端兼容，但新增按钮和读图说明需更新APK。升级前已在线备份私有数据库，备份与密钥均在仓库外。
+
+## 2026-10-24：GitHub安全审计失败修复
+
+v0.14.0提交e942608的仓库检查在npm audit --audit-level=moderate失败；此前npm ci和93项单元测试通过，浏览器步骤因该失败被跳过。审计命中body-parser 2.3.0和multer 2.4.0的高危拒绝服务漏洞，公告于2026-10-22发布。此前通过的检查不能代表当前漏洞库仍通过。
+
+已将multer精确升级至2.5.0，通过锁文件将Express间接依赖body-parser升级至2.4.0（同步其qs依赖至6.16.1）。保留原安全门槛，没有忽略漏洞或跳过审计。本地npm audit已为0漏洞，93项测试通过。服务端依赖更新，APK内置资源没有变化，无需重新安装APK。
+
+依据：[失败检查日志](https://github.com/wiseliang/palm-quiz/actions/runs/40093205278)、[body-parser公告](https://github.com/advisories/GHSA-27r3-jxmh-p828)、[multer公告](https://github.com/advisories/GHSA-q7qp-rjg7-q26m)。
