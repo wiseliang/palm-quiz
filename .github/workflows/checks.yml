@@ -37,3 +37,4 @@ jobs:
           node scripts/visuals-browser-test.mjs
           node scripts/memorize-browser-test.mjs
           node scripts/learning-browser-test.mjs
+          node scripts/wrong-learning-browser-test.mjs

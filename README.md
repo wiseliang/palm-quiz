@@ -1,8 +1,16 @@
-# 掌心刷题 v0.16.1
+# 掌心刷题 v0.17.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.16.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.16.1)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.17.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.17.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.17.0：错题按学习方式复习
+
+入口为“复习 → 错题本”，可按数字专项、背诵记忆、理解原理、计算与应用四种方式复习当前错题，并按来源题库、教材大类、章节、数字用途和掌握状态筛选。支持跨题库练习、单题或跨库批量修正分类、追问并回到原题、离线复习及联网同步。进入时自动补下载错题所在题库；离线时显示已下载数与全部错题数。
+
+错题范围以最近一次实际作答为准，已答对和已纠正的题目不参加新发起的错题AI分类或批量修改。“不会/模糊/熟练”只更新原题对应专项的个人掌握状态；“直接重做当前范围错题”提交正确答案后才移出错题本。分类和专项掌握状态与题库内练习共用，不重复建题、不修改原答案。
+
+111项单元测试通过；新增错题浏览器回归覆盖跨题库下载、限定AI范围、批量调整、原题追问返回、熟练不误移出、重做答对移出、离线重开与同步、四种屏宽。APK v0.17.0 / versionCode29，同签名，未连接安卓真机。网页刷新生效，安卓覆盖安装更新内置页面。
 
 ## v0.16.1：参数数值保真
 
@@ -235,13 +243,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.16.1 的 `versionCode=28`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.17.0 的 `versionCode=29`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.16.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.17.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
