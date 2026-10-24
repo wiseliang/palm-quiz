@@ -286,3 +286,5 @@ v0.14.0提交e942608的仓库检查在npm audit --audit-level=moderate失败；�
 实现：server/learning-review.mjs集中定义学习任务判据、完整题目上下文、逐字证据、两轮一致性及保守应用任务校验；learningHash增加已有解析/争议信息。learning-methods不再跳过所谓高分规则，每题两轮审核后保存status与policyVersion；可重试pending，人工分类始终保留。web/learning.js使旧AI缓存失效并将规则标记pending，新增待确认筛选；learning-view展示确认状态和原文证据，pending不能开始专项练习。loadLearning自动排队当前范围的新审核，账号/版本改变后丢弃旧回包。无数据库结构迁移。
 
 scripts/audit-learning-bank.mjs为显式执行的真实模型现库审核工具：只读生产快照，默认两并发、每批25题，逐题两轮判定，结果及断点保存在仓库外私有ops目录，不自动更改题目或写入生产分类，不加入CI。scripts/learning-test-fixture.mjs只提供合成浏览器交互标签，不参与生产分类。新回归覆盖旧缓存、候选不计入专项、逐字证据、两轮分歧、公式/计算机/错误判断/标准型号与数字语义。
+
+兼容旧APK：API对待确认分类只返回空的正式methods与none数字用途，候选放在candidate字段；新版在待确认列表恢复候选展示。旧客户端即使不识别status，也不会把服务端待确认题目加入专项。旧APK内置规则和离线逻辑仍需覆盖安装更新。
