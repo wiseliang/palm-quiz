@@ -1,6 +1,9 @@
+import {photoRequests,validateIllustration} from '../web/illustrations.js';
 import {mathInstructions} from './math-instructions.mjs';
 import {randomUUID} from 'node:crypto';
 import {visualInstructions,visualModes} from './chat-diagrams.mjs';
+function teachingDiagram(text){for(const m of String(text).matchAll(/```diagram[ \t]*\r?\n([\s\S]*?)```/gi)){try{return validateIllustration(JSON.parse(m[1]));}catch{}}return null;}
+function onePhoto(text){let n=0;return text.replace(/```photo[ \t]*\r?\n[\s\S]*?```/gi,block=>++n===1?block:'');}
 export function registerChatReplies(api,{db,chat,question,studyPrompt=()=>'',onVisuals=()=>{},aiSettings,fail,limit,reserve,release,busy}){
  db.exec(`CREATE TABLE IF NOT EXISTS chat_replies(id TEXT PRIMARY KEY,chat_id TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES users(id),user_message_id TEXT NOT NULL,assistant_message_id TEXT NOT NULL,status TEXT NOT NULL,error TEXT,created INTEGER NOT NULL,updated INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS idx_chat_replies_chat ON chat_replies(chat_id,created);UPDATE chat_replies SET status='failed',error='服务重启，回答已中断；已收到的文字保留，请重新提问。' WHERE status='running';`);
  if(!db.prepare('PRAGMA table_info(chat_replies)').all().some(c=>c.name==='illustrate'))db.exec('ALTER TABLE chat_replies ADD COLUMN illustrate INTEGER NOT NULL DEFAULT 0');
@@ -25,7 +28,19 @@ export function registerChatReplies(api,{db,chat,question,studyPrompt=()=>'',onV
   try{
    const history=db.prepare('SELECT role,text FROM messages WHERE chat_id=? AND id NOT IN (?,?) AND text<>? ORDER BY rowid DESC LIMIT 16').all(c.id,userMessageId,assistantMessageId,'').reverse();const q=c.question_id?question(c.question_id,{id:userId}):null;
    const result=await aiSettings.ask('请用中文回答学习问题，清楚解释推理，不冒充参考答案。'+mathInstructions+(illustrate?visualInstructions(mode):'本次只用文字解释，不附示意图或绘图代码。')+studyPrompt(c,{id:userId})+'\n'+JSON.stringify({question:q?{type:q.type,question:q.question,options:q.options,answer:q.answer,analysis:q.analysis}:null,history,message:text}),userId,undefined,{onText:content=>{latest=content;if(Date.now()-lastWrite>=150)persist();else if(!flushTimer){flushTimer=setTimeout(persist,150-(Date.now()-lastWrite));flushTimer.unref();}},shouldStop:()=>stopped});
-   if(stopped)return;if(typeof result.text!=='string'||!result.text.trim())throw Error('模型未返回文字，请重试');latest=result.text;persist();if(illustrate)onVisuals(c,assistantMessageId,result.text);db.prepare("UPDATE chat_replies SET status='done',error=NULL,updated=? WHERE id=?").run(Date.now(),id);
+   if(stopped)return;if(typeof result.text!=='string'||!result.text.trim())throw Error('模型未返回文字，请重试');latest=illustrate?onePhoto(result.text):result.text;persist();
+   if(illustrate){
+    onVisuals(c,assistantMessageId,latest);
+    if(photoRequests(latest).length&&!teachingDiagram(latest)){
+     const base=latest.replace(/```diagram[ \t]*\r?\n[\s\S]*?```/gi,'');
+     try{
+      const supplement=await aiSettings.ask('请根据题目、追问和已有讲解，补绘一张能帮助读懂考点的教学示意图。只返回一个合法diagram块，不重复正文，不检索照片。'+visualInstructions('illustration')+'\n'+JSON.stringify({question:q?{question:q.question,answer:q.answer}:null,message:text,history:history.slice(-4),explanation:base}),userId,result.selection,{shouldStop:()=>stopped,onText:content=>{latest=base+'\n\n'+content;if(Date.now()-lastWrite>=150)persist();}});
+      if(stopped)return;const scene=teachingDiagram(supplement.text);if(!scene)throw Error('示意图未完整生成');latest=base+'\n\n```diagram\n'+JSON.stringify(scene)+'\n```';
+     }catch(e){if(stopped)return;latest=base+'\n\n教学示意图暂未生成成功，可点击“按本题考点重新画图讲解”重试；实物照片会独立检索。';}
+     persist();
+    }
+   }
+   db.prepare("UPDATE chat_replies SET status='done',error=NULL,updated=? WHERE id=?").run(Date.now(),id);
   }catch(e){if(!stopped){persist();db.prepare("UPDATE chat_replies SET status='failed',error=?,updated=? WHERE id=?").run(String(e.message).slice(0,500),Date.now(),id);}}
   finally{clearTimeout(flushTimer);busy.delete(c.id);release();}
  }

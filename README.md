@@ -1,8 +1,16 @@
-# 掌心刷题 v0.14.0
+# 掌心刷题 v0.14.1
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.14.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.14.0)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.14.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.14.1)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.14.1：同类实物参考与教学图兜底
+
+按学习目的选图，不再要求品牌、型号和所有修饰词完全匹配。照片检索最多按原词、设备名、设备类别逐步尝试，只有无匹配结果才放宽，网络异常不重复泛化。允许用其他品牌/型号的同类设备认识外观；型号、通数或内部构造差异会明确说明，不能把外观照当本题内部结构的证据。不同设备类别仍不混用，来源域名、作者与许可校验保留。
+
+请求实物图时，同时要求提供一张对应本题的编号教学示意图。模型只给照片检索计划时，后端会保留原回答并自动补绘，无需再次提问；照片检索与补绘独立进行。若照片和AI服务均不可用，会明确提示重试，不伪造照片。历史同类设备参考恢复展示，跨设备类别的误配仍隐藏。原题、答案与历史正文不改写。
+
+真实模型隔离验证通过：燃气安全切断阀实物图已实际下载（291459字节），同时生成正常供气与超压切断的考点示意图。95项单元测试通过，新增照片失败仍有考点示意图的回归；配图浏览器验证照片鉴权、失败重试、同时显示照片/示意图、历史、重新画图与四种屏宽。npm audit为0漏洞。APK v0.14.1 / versionCode25，沿用原签名，未连接安卓真机。网页刷新生效，APK覆盖安装可更新提示与缺图说明。
 
 ## v0.14.0：配图与考点对齐
 
@@ -203,13 +211,13 @@ node scripts/chapter-study-live-smoke.mjs
 
 ## Android 构建
 
-包名 `cloud.wiseliang.palmquiz`；v0.14.0 的 `versionCode=24`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
+包名 `cloud.wiseliang.palmquiz`；v0.14.1 的 `versionCode=25`，最低 Android 8.0（API 26），目标 API 35。需要 JDK、aapt2、R8/D8、Android SDK platform 35、zipalign、apksigner 与 zip。
 
 ```bash
 bash scripts/build-apk.sh
 ```
 
-构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.14.0.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
+构建脚本使用现有工具缓存，递归复制 `web/` 至 assets，使用仓库外密钥签名，输出 `掌心刷题_v0.14.1.apk`。工具缓存默认 `/home/codex/.cache/palm-quiz-build`；其中需有 `platform/**/android.jar`、`aapt2/aapt2` 和 `r8.jar`。首次构建会在签名目录生成密钥，迁移时应先安全恢复原密钥，避免生成不同签名。
 
 客户端后端地址目前固定在 `MainActivity.java` 的 HOST / PREFIX，默认 `https://wiseliang.cloud/palm-quiz/`。换域名须修改并重建。新增离线模块须同步更新 Java 的 ASSETS 白名单。APK 需要安装新版才能更新内置页面。已完成构建与签名验证，未连接安卓真机测试。
 
