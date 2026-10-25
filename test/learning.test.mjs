@@ -33,3 +33,22 @@ test('现库审核写入仅更新个人机器分类，保留手动分类、原�
 test('语义审核按上下文体积切批，长解析不与25题上限一起堆成长流',async()=>{const{learningBatch}=await import('../server/learning-review.mjs');const rows=Array.from({length:30},(_,i)=>({id:String(i),question:'考查任务'+i,answer:['知识内容'],explanation:'解释'.repeat(1500)}));assert.ok(learningBatch(rows).length<25);assert.equal(learningBatch(rows).length>0,true);assert.equal(learningBatch(rows.map(q=>({...q,explanation:''}))).length,25);});
 
 test('考查数值但缺适用依据时应留数字待核对，不能确认成无数字题',async()=>{const{reviewedLearning}=await import('../server/learning-review.mjs'),q={question:'仪表的指示精确度为多少？',answer:['±10mm']},c={...memory,methods:['memory'],numericKind:'none',confidence:.99,uncertain:false,reason:'需要回忆精确度数值，但未限定型号，正确参数需核对，暂不认定为可靠数字参数。',evidence:[{field:'question',quote:'指示精确度'}]},r=reviewedLearning(c,c,q);assert.equal(r.status,'pending');assert.equal(r.numericUnresolved,true);assert.match(r.reason,/不能归为无数字/);});
+
+test('数字专项复核：限制条件不是选错题，日期、人数、周期、分数和复合单位不漏项',()=>{
+ for(const question of ['电流不应长时间超过额定电流的（）','顶部高度不应大于（）','遮拦高度不应低于（）']){
+  const q={type:'single',question,options:[{id:'A',text:'1.3倍'}],answer:['A']};assert.equal(numericFacts(q)[0]?.raw,'1.3倍');
+ }
+ for(const raw of ['(55±5)bar','273.65K','760mmHg','20mg/m3','86400m³/d','6月5日','2人','多于5具','每月','1/4','5%～15%','小于或等于4Ω','2000元以上','3.5x10-5m³']){
+  const q={question:'规定数值为多少？',answer:[raw]};assert.equal(numericFacts(q)[0]?.raw,raw,raw);assert.doesNotMatch(maskNumeric(raw),/\d/,raw);
+ }
+ const q={type:'multiple',question:'下列哪些数字是偶数？',options:[{id:'A',text:'2'},{id:'B',text:'4'}],answer:['A','B']};assert.deepEqual(numericFacts(q).map(f=>f.raw),['2','4']);
+ assert.match(maskNumeric('型号SM-100A允许压力10MPa'),/SM-100A/);
+ assert.deepEqual(numericFacts({question:'Φ219mmx11mm，长100m的管道其容积是（）',answer:['3.05m³']}).map(f=>f.raw),['3.05m³','219mm','11mm','100m']);
+});
+test('数字专项复核：实际换算、体积求解和现场测量均属于具体数据应用',()=>{
+ for(const question of ['Φ219mmx11mm，长100m的管道其容积是（）','35mL等于（）','0.5℃等于（）','压力0.10133MPa又可表示为（）','如用0.03mm的一片能插入间隙，而0.04mm的一片不能插人间隙，这说明间隙在（）之间。','闭合开关发现电流表示数为零，则电路故障可能是（）'])assert.equal(classifyLearning({question,answer:['20 MPa']}).primary,'apply',question);
+});
+test('数字专项复核：原答案有争议或数字录入损坏时，双轮一致也不能进入确认参数',async()=>{
+ const{reviewedLearning}=await import('../server/learning-review.mjs');for(const q of [{question:'测量范围是多少？',answer:['-200~650℃'],analysis:{disputed:true}},{question:'规格150mm、300m、50om和（）',answer:['1000mm']}]){const c={...memory,methods:['memory'],confidence:.99,uncertain:false,evidence:[{field:'question',quote:q.question}]};assert.equal(reviewedLearning(c,c,q).status,'pending');assert.equal(reviewedLearning(c,c,q).numericUnresolved,true);}
+ const q={question:'呼吸器检查',answer:['27~30MPa']},c={...memory,methods:['memory'],numericKind:'none',reason:'回忆检查步骤，气源压力、压降及报警值均需结合型号核对，不能确定为可靠参数。',confidence:.99,uncertain:false,evidence:[{field:'question',quote:q.question}]};assert.equal(reviewedLearning(c,c,q).status,'pending');
+});
