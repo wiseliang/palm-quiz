@@ -38,3 +38,4 @@ jobs:
           node scripts/memorize-browser-test.mjs
           node scripts/learning-browser-test.mjs
           node scripts/wrong-learning-browser-test.mjs
+          node scripts/bank-study-browser-test.mjs
