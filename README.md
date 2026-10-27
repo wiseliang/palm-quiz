@@ -1,8 +1,16 @@
-# 掌心刷题 v0.19.0
+# 掌心刷题 v0.19.1
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.19.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.0)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.19.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.1)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.19.1：修复点击题库报错
+
+修复本机或接口中的非数组题库列表导致“banks.find is not a function”、无法从复习页返回题库的问题。接口数据经格式校验后才更新列表；异常响应保留已下载题库。已有异常本机列表会从下载缓存恢复，并只修复保存的banks字段，保留未同步作答、收藏、进度及其他本机字段，无需卸载或清空数据。
+
+题库刷新增加账号检查，退出或切换账号后丢弃旧请求回包，避免私人题库串入新账号。手动刷新失败会提示保留本机题库，不再误报刷新成功。当前线上题库接口实测返回正常数组，截图不能单独确定异常内容最初来自哪次接口或本机写入。
+
+新增浏览器回归覆盖异常缓存、HTTP200非数组响应、复习返回题库、题库打开、离线重启、未同步记录与收藏进度保留，以及账号切换后的旧响应隔离。原有131项自动测试保留，CI加入第十组关键交互回归。APK v0.19.1 / versionCode33，同签名覆盖安装；尚未连接安卓真机。
 
 ## v0.19.0：整本题库学习助教
 
