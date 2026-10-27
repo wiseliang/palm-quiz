@@ -40,3 +40,4 @@ jobs:
           node scripts/wrong-learning-browser-test.mjs
           node scripts/bank-study-browser-test.mjs
           node scripts/bank-cache-browser-test.mjs
+          node scripts/chat-scroll-browser-test.mjs

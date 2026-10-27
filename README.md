@@ -1,8 +1,16 @@
-# 掌心刷题 v0.19.1
+# 掌心刷题 v0.19.2
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.19.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.1)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.19.2 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.2)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.19.2：修复AI问答阅读时滚动弹回
+
+修复对话每秒轮询即使没有内容变化也强制滚底的问题。改为逐条消息更新，未变化的历史回答、照片和示意图节点保持不动；阅读历史内容时保留可见消息的位置，只在已处底部且有新内容时跟随。触屏、滚轮滑动及短暂惯性期间暂缓替换消息，停稳后再更新，保留已有划词选择保护。
+
+照片区域预留稳定高度，加载成功或失败提示切换不再挤动下面的文字；照片仍完整适配并可放大。保留流式刷新、输入草稿、追问和返回原题行为。
+
+新增chat-scroll-browser-test覆盖距底部100px的静止位置、历史阅读、新回答增量、历史消息/照片节点复用、延迟图片加载、CDP原生触屏事件和底部跟随。原有131项自动测试保留，CI加入第十一组关键交互回归。APK v0.19.2 / versionCode34，同签名覆盖安装；尚未安卓真机验证。
 
 ## v0.19.1：修复点击题库报错
 
