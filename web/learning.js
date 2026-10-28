@@ -1,3 +1,4 @@
+export function compareAttempts(a,b){return (a.created-b.created)||(String(a.id??'')>String(b.id??'')?1:String(a.id??'')<String(b.id??'')?-1:0);}
 // Shared learning-method rules and source-grounded cards, also used offline.
 export const LEARNING_POLICY=2;
 export const METHOD_NAMES={memory:'背诵记忆',understand:'理解原理',apply:'计算与应用'};
@@ -29,4 +30,4 @@ export function maskNumeric(text){const raw=String(text);if(bareNumber.test(raw.
 export function recallPoints(q){return answerText(q).split(/[；;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,16);}
 export function nextReview(level,now){return now+({weak:10*60000,unsure:86400000,known:7*86400000}[level]??86400000);}
 
-export function wrongLearningQuestions(qs,records){const recent=new Map();for(const r of records){const old=recent.get(r.question_id);if(!old||r.created>old.created)recent.set(r.question_id,r);}return qs.filter(q=>recent.get(q.id)?.result?.correct===false);}
+export function wrongLearningQuestions(qs,records){const recent=new Map();for(const r of records){const old=recent.get(r.question_id);if(!old||compareAttempts(r,old)>0)recent.set(r.question_id,r);}return qs.filter(q=>recent.get(q.id)?.result?.correct===false);}
