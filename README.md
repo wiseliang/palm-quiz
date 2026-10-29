@@ -1,8 +1,16 @@
-# 掌心刷题 v0.19.4
+# 掌心刷题 v0.19.5
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.19.4 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.4)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.19.5 服务端发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.5)；安卓继续使用 [v0.19.4 安装包](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.4)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.19.5：实操评分表导入修复（服务端）
+
+修复含“必考/抽考/选考”标题的实操评分表未命中直接识别，随后按字符切碎、反复AI_INCOMPLETE而失败的问题。按完整考核项目生成待核对简答题，保留准备要求、操作程序、考核要求及评分标准原文；编号步骤和评分行不单独成题。识图表格没有图片或答案时保留待补候选和明确警告，不能将题号、分值编造成答案。
+
+导入路由检查增加版本号，旧失败任务即使曾标记procedureChecked也会重新识别，不沿用错误碎片；重复重试已完成/运行中的任务直接返回当前状态。导入原文件保留到终态任务7天清理，增加每小时清理和关闭计时器，避免文字提取后立即删除原DOCX导致图片无法追溯。
+
+141项自动测试包含新评分表/缺图、旧任务恢复、重复重试和源文件保留/清理检查；原有实操与结构化表格路径保留。本版仅更新后端，Android仍用v0.19.4 / versionCode36，无需重装。旧逻辑已删除的原文件无法由文本还原，识图题需补原文件核对；导入完成指预览完成，需用户核对后入库。
 
 ## v0.19.4：可用性审核修复
 

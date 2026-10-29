@@ -3,7 +3,7 @@ import {mkdirSync,writeFileSync,existsSync,renameSync} from 'node:fs';
 import {readFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {extractDocument,recognizeFile} from './importer.mjs';
-import {documentHeadings,semanticRanges,recognizeProcedureDocument} from './document-structure.mjs';
+import {documentHeadings,semanticRanges,recognizeProcedureDocument,PROCEDURE_RECOGNITION_VERSION} from './document-structure.mjs';
 import {recognizeExtractedTables} from './structured-import.mjs';
 import {normalizeQuestion} from './domain.mjs';
 import {IMPORT_LIMITS,sourceLimitLabel} from './import-limits.mjs';
@@ -70,7 +70,7 @@ export function buildAiPreview(results,source,{inferAnswers=true,warnings=[]}={}
 
 export function registerAiImports(api,{db,codex,aiSettings,upload,dataDir,limit,fail,reserve,release,worker=true}){
  db.exec(`CREATE TABLE IF NOT EXISTS import_jobs(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),title TEXT NOT NULL,status TEXT NOT NULL,source TEXT NOT NULL DEFAULT '',file_path TEXT,filename TEXT,state TEXT NOT NULL,preview_id TEXT,error TEXT,created INTEGER NOT NULL,updated INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS idx_import_jobs_user ON import_jobs(user_id,created);CREATE TABLE IF NOT EXISTS import_parts(job_id TEXT NOT NULL REFERENCES import_jobs(id) ON DELETE CASCADE,part_index INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(job_id,part_index));UPDATE import_jobs SET status='queued' WHERE status IN ('running','extracting');`);
- const get=(sql,...a)=>db.prepare(sql).get(...a),run=(sql,...a)=>db.prepare(sql).run(...a);let stopped=false,busy=false,timer;
+ const get=(sql,...a)=>db.prepare(sql).get(...a),run=(sql,...a)=>db.prepare(sql).run(...a);let stopped=false,busy=false,timer,cleanupTimer;
  const owned=(id,u,full=false)=>{const j=get('SELECT '+(full?'*':light)+' FROM import_jobs WHERE id=? AND user_id=?',id,u.id);if(!j)throw fail(404,'导入任务不存在或无权访问');return j;};
  const light='id,user_id,title,status,state,preview_id,error,created,updated';
  const dto=j=>{const s=JSON.parse(j.state);return {id:j.id,title:j.title,status:j.status,completed:s.next??0,total:s.chunks?.length??0,questionCount:s.questionCount??(s.results??[]).reduce((n,r)=>n+r.questions.length,0),extraction:s.extraction??null,previewId:j.preview_id,importMode:s.importMode??null,aiSelection:s.importMode==='direct'?null:s.aiSelection??null,error:j.error,created:j.created,stage:s.importMode==='direct'?'直接识别完成（未调用 AI）':!s.chunks?(j.status==='queued'?'等待提取文档':'提取文档 / OCR'):'AI 整理题目'};};
@@ -95,23 +95,23 @@ export function registerAiImports(api,{db,codex,aiSettings,upload,dataDir,limit,
    if(!j.source&&(!j.file_path||!existsSync(j.file_path)))throw fail(409,'原资料已过期，请重新上传');
    if(get("SELECT COUNT(*) AS n FROM import_jobs WHERE user_id=? AND status IN ('queued','running','extracting')",req.user.id).n>=2)throw fail(429,'请先等待已有任务完成');
    run("UPDATE import_jobs SET status='queued',error=NULL,updated=? WHERE id=?",Date.now(),j.id);
-  }else throw fail(409,'当前任务状态不支持此操作');res.json(dto(get('SELECT '+light+' FROM import_jobs WHERE id=?',j.id)));
+  }else if(req.body.action==='retry'&&['done','queued','running','extracting'].includes(j.status))return res.json(dto(j));else throw fail(409,'当前任务状态不支持此操作');res.json(dto(get('SELECT '+light+' FROM import_jobs WHERE id=?',j.id)));
  });
  async function tick(){
   if(stopped||busy)return false;const job=get("SELECT * FROM import_jobs WHERE status='queued' ORDER BY updated,id LIMIT 1");if(!job)return false;
   busy=true;let state=JSON.parse(job.state),source=job.source;let expectedStatus='queued',reserved=false;
   try{
-   if(source&&!state.procedureChecked){
+   if(source&&state.procedureChecked!==PROCEDURE_RECOGNITION_VERSION){
     const procedure=recognizeProcedureDocument(source);if(stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='queued')return true;
     if(procedure){finishDirect(job,state,procedure);return true;}
-    state.procedureChecked=true;run('UPDATE import_jobs SET state=? WHERE id=?',JSON.stringify(state),job.id);
+    state.procedureChecked=PROCEDURE_RECOGNITION_VERSION;run('UPDATE import_jobs SET state=? WHERE id=?',JSON.stringify(state),job.id);
    }
    if(!state.routingChecked){
     let direct=null;
     if(job.file_path&&['.xlsx','.csv','.json'].includes(path.extname(job.filename??'').toLowerCase()))direct=await recognizeFile({originalname:job.filename,path:job.file_path});
     else if(source&&path.extname(job.filename??'').toLowerCase()==='.xlsx')direct=recognizeExtractedTables(source);
     if(stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='queued')return true;
-    if(direct){finishDirect(job,state,direct);if(job.file_path)await rm(job.file_path,{force:true});return true;}
+    if(direct){finishDirect(job,state,direct);return true;}
     state.routingChecked=true;run('UPDATE import_jobs SET state=? WHERE id=?',JSON.stringify(state),job.id);
    }
    if(!state.chunks){
@@ -119,10 +119,11 @@ export function registerAiImports(api,{db,codex,aiSettings,upload,dataDir,limit,
     const checkpointDir=path.join(dataDir,'import-pages',job.id);
     const doc=await extractDocument({originalname:job.filename,path:job.file_path},{checkpointDir,shouldStop:()=>stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='extracting',onProgress:progress=>{if(stopped)return;state.extraction=progress;run("UPDATE import_jobs SET state=?,updated=? WHERE id=? AND status='extracting'",JSON.stringify(state),Date.now(),job.id);}});
     if(doc.text.length>MAX_SOURCE)throw Error(`提取内容超过 ${sourceLimitLabel()}，请拆分资料或调整服务器上限`);if(doc.text.trim().length<3)throw Error('未提取到可用文字，请换用清晰图片或文字资料');
-    const procedure=recognizeProcedureDocument(doc.text);if(procedure){if(stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='extracting')return true;procedure.warnings.push(...doc.warnings);finishDirect(job,state,procedure);await rm(job.file_path,{force:true});await rm(checkpointDir,{recursive:true,force:true});return true;}
+    const procedure=recognizeProcedureDocument(doc.text);if(procedure){if(stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='extracting')return true;procedure.warnings.push(...doc.warnings);finishDirect(job,state,procedure);await rm(checkpointDir,{recursive:true,force:true});return true;}
     source=doc.text;state={...state,storageVersion:2,chunks:chunkRanges(source),answerKey:undefined,warnings:doc.warnings,questionCount:0};
-    const saved=run("UPDATE import_jobs SET source=?,state=?,file_path=NULL,status='queued',updated=? WHERE id=? AND status='extracting'",source,JSON.stringify(state),Date.now(),job.id);if(!saved.changes)return true;expectedStatus='queued';
-    await rm(job.file_path,{force:true});await rm(checkpointDir,{recursive:true,force:true});
+    const saved=run("UPDATE import_jobs SET source=?,state=?,status='queued',updated=? WHERE id=? AND status='extracting'",source,JSON.stringify(state),Date.now(),job.id);if(!saved.changes)return true;expectedStatus='queued';
+    // Keep the source file until the existing seven-day task cleanup.
+    await rm(checkpointDir,{recursive:true,force:true});
    }
    if(state.storageVersion!==2){
     db.exec('BEGIN');try{
@@ -157,9 +158,10 @@ export function registerAiImports(api,{db,codex,aiSettings,upload,dataDir,limit,
   finally{busy=false;if(reserved)release();}return true;
  }
  function finishDirect(job,state,preview){
+  preview.warnings=[...new Set([...(preview.warnings??[]),...(state.warnings??[])])];
   const pid=randomUUID();db.exec('BEGIN');try{
    run('INSERT INTO previews VALUES(?,?,?,?)',pid,job.user_id,JSON.stringify(preview),Date.now());
-   run("UPDATE import_jobs SET status='done',preview_id=?,source='',file_path=NULL,state=?,error=NULL,updated=? WHERE id=?",pid,JSON.stringify({storageVersion:2,importMode:'direct',aiSelection:null,next:1,chunks:[{}],questionCount:preview.total}),Date.now(),job.id);
+   run("UPDATE import_jobs SET status='done',preview_id=?,source='',state=?,error=NULL,updated=? WHERE id=?",pid,JSON.stringify({storageVersion:2,importMode:'direct',aiSelection:null,next:1,chunks:[{}],questionCount:preview.total}),Date.now(),job.id);
    run('DELETE FROM import_parts WHERE job_id=?',job.id);db.exec('COMMIT');
   }catch(e){db.exec('ROLLBACK');throw e;}
   console.info('[import]',JSON.stringify({job:job.id,method:'direct',questions:preview.total,errors:preview.errors.length}));
@@ -169,7 +171,11 @@ export function registerAiImports(api,{db,codex,aiSettings,upload,dataDir,limit,
   const preview=buildAiPreview(results,source,{inferAnswers:state.inferAnswers,warnings:state.warnings});preview.aiSelection=state.aiSelection;const pid=randomUUID();
   db.exec('BEGIN');try{run('INSERT INTO previews VALUES(?,?,?,?)',pid,job.user_id,JSON.stringify(preview),Date.now());run("UPDATE import_jobs SET status='done',preview_id=?,source='',state=?,updated=? WHERE id=?",pid,JSON.stringify({storageVersion:2,aiSelection:state.aiSelection,next:state.next,chunks:state.chunks.map(()=>({})),questionCount:preview.total}),Date.now(),job.id);run('DELETE FROM import_parts WHERE job_id=?',job.id);db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');throw e;}
  }
- async function cleanup(){const stale=db.prepare("SELECT id,file_path FROM import_jobs WHERE status IN ('done','failed','cancelled') AND updated<?").all(Date.now()-7*86400000);for(const j of stale){await rm(path.join(dataDir,'import-pages',j.id),{recursive:true,force:true}).catch(()=>{});if(j.file_path)await rm(j.file_path,{force:true}).catch(()=>{});run('DELETE FROM import_jobs WHERE id=?',j.id);}}
- if(worker){timer=setInterval(()=>{void tick();},2500);timer.unref();void cleanup().catch(()=>{});}
- return {tick,close:()=>{stopped=true;clearInterval(timer);}};
+ async function cleanup(){
+  const cutoff=Date.now()-7*86400000,stale=db.prepare("SELECT id,file_path FROM import_jobs WHERE status IN ('done','failed','cancelled') AND updated<?").all(cutoff);
+  for(const j of stale){if(stopped)return;const deleted=run("DELETE FROM import_jobs WHERE id=? AND status IN ('done','failed','cancelled') AND updated<?",j.id,cutoff);if(!deleted.changes)continue;await rm(path.join(dataDir,'import-pages',j.id),{recursive:true,force:true}).catch(()=>{});if(j.file_path)await rm(j.file_path,{force:true}).catch(()=>{});}
+ }
+
+ if(worker){timer=setInterval(()=>{void tick();},2500);timer.unref();void cleanup().catch(()=>{});cleanupTimer=setInterval(()=>void cleanup().catch(()=>{}),3600000);cleanupTimer.unref();}
+ return {tick,cleanup,close:()=>{stopped=true;clearInterval(timer);clearInterval(cleanupTimer);}};
 }

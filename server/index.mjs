@@ -45,7 +45,7 @@ export function createApp({dataDir=process.env.DATA_DIR??path.join(root,'data'),
  const api=express.Router();app.use('/api',api);
  const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args);
  const rates=new Map();function limit(key,n,ms){let r=rates.get(key);if(!r||r.until<Date.now()){r={n:0,until:Date.now()+ms};rates.set(key,r);}if(++r.n>n)throw fail(429,'请求过于频繁，请稍后再试');if(rates.size>5000)for(const[k,v]of rates)if(v.until<Date.now())rates.delete(k);}
- api.get('/health',(_req,res)=>res.json({ok:true,version:'0.19.4'}));
+ api.get('/health',(_req,res)=>res.json({ok:true,version:'0.19.5'}));
  api.post('/login',(req,res)=>{limit('login:'+req.ip,15,600000);const{username,password}=req.body??{};if(typeof username!=='string'||typeof password!=='string'||password.length>200)throw fail(400,'账号或密码格式无效');const u=get('SELECT * FROM users WHERE username=?',username);if(!u||!verify(password,u.password))throw fail(401,'账号或密码错误');const token=randomBytes(32).toString('base64url');run('INSERT INTO sessions VALUES(?,?,?)',hash(token),u.id,Date.now()+30*86400000);res.json({token,user:{id:u.id,username:u.username,role:u.role}});});
  api.use((req,_res,next)=>{const token=(req.headers.authorization??'').replace(/^Bearer /,'');const u=get('SELECT u.id,u.username,u.role FROM sessions s JOIN users u ON s.user_id=u.id WHERE s.token=? AND s.expires>?',hash(token),Date.now());if(!u)return next(fail(401,'请先登录'));req.user=u;next();});
  const aiSettings=registerAiSettings(api,{db,codex,fail});
@@ -107,6 +107,6 @@ export function createApp({dataDir=process.env.DATA_DIR??path.join(root,'data'),
  const analysisWorker=registerAnalysisWorker(api,{db,bank,aiSettings,worker,batchSize:analysisBatchSize,reserve:()=>{if(aiActive>=2)return false;aiActive++;return true;},release:()=>aiActive--});
  app.use(express.static(path.join(root,'web'),{index:'index.html',maxAge:0}));
  app.use((err,_req,res,_next)=>{res.status(err.code==='LIMIT_FILE_SIZE'?413:err.status??500).json({...((err.status===409&&err.conflictIds)?{conflictIds:err.conflictIds}:{}),error:err.code==='LIMIT_FILE_SIZE'?`文件不能超过 ${Math.floor(IMPORT_LIMITS.maxFileBytes/1024/1024)}MB`:err.status?err.message:'处理失败，请稍后重试'});});
- return {app,db,bankStudy,learning:learningMethods,media:chatMedia,taxonomy:studyTaxonomy,tick:analysisWorker.tick,tickAiImport:aiImports.tick,close:()=>{bankStudy.close();learningMethods.close();chatMedia.close();studyTaxonomy.close();analysisWorker.close();aiImports.close();chatReplies.close();codex.close?.();db.close();}};
+ return {app,db,bankStudy,learning:learningMethods,media:chatMedia,taxonomy:studyTaxonomy,tick:analysisWorker.tick,tickAiImport:aiImports.tick,cleanupAiImports:aiImports.cleanup,close:()=>{bankStudy.close();learningMethods.close();chatMedia.close();studyTaxonomy.close();analysisWorker.close();aiImports.close();chatReplies.close();codex.close?.();db.close();}};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const server=createApp();const listener=server.app.listen(Number(process.env.PORT??4526),'127.0.0.1',err=>{if(err){console.error('服务启动失败',err.code);process.exit(1);}console.log('掌心刷题服务已启动');});process.on('SIGTERM',()=>{listener.close();server.close();process.exit(0);});}
