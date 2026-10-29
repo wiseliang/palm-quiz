@@ -52,3 +52,19 @@ test('数字专项复核：原答案有争议或数字录入损坏时，双轮�
  const{reviewedLearning}=await import('../server/learning-review.mjs');for(const q of [{question:'测量范围是多少？',answer:['-200~650℃'],analysis:{disputed:true}},{question:'规格150mm、300m、50om和（）',answer:['1000mm']}]){const c={...memory,methods:['memory'],confidence:.99,uncertain:false,evidence:[{field:'question',quote:q.question}]};assert.equal(reviewedLearning(c,c,q).status,'pending');assert.equal(reviewedLearning(c,c,q).numericUnresolved,true);}
  const q={question:'呼吸器检查',answer:['27~30MPa']},c={...memory,methods:['memory'],numericKind:'none',reason:'回忆检查步骤，气源压力、压降及报警值均需结合型号核对，不能确定为可靠参数。',confidence:.99,uncertain:false,evidence:[{field:'question',quote:q.question}]};assert.equal(reviewedLearning(c,c,q).status,'pending');
 });
+
+test('季度、罗马等级、管径倍数和分写扭矩完整识别，代码不混入数字',()=>{
+ for(const raw of ['1季度','Ⅱ级','5D','3.0N .m'])assert.equal(numericFacts({type:'blank',question:'规定参数是多少？',answer:[raw]})[0]?.raw,raw,raw);
+ assert.ok(numericFacts({type:'blank',question:'每年哪个季度修改？',answer:['第一季度']}).some(f=>f.raw==='第一季度'));
+ assert.equal(numericFacts({type:'single',question:'一张许可证限几处动火？',answer:['一处']})[0].raw,'一处');
+ assert.deepEqual(numericFacts({type:'single',question:'高度为（）米和（）米？',answer:['2.5；5']}).map(f=>f.raw),['2.5','5']);
+ assert.equal(maskNumeric('二'),'［数值］');assert.equal(maskNumeric('2.5；5'),'［数值］；［数值］');assert.equal(maskNumeric('Ⅱ级'),'［数值与单位］');assert.equal(maskNumeric('第一季度'),'［数值与单位］');
+ assert.equal(maskNumeric('5D'),'［数值与单位］');assert.equal(maskNumeric('3.0N .m'),'［数值与单位］');
+ assert.equal(numericFacts({type:'single',question:'仪表型号是哪个？',answer:['AB-100D']}).length,0);
+ assert.equal(numericFacts({type:'blank',question:'吊装作业分级为哪级？',answer:['二']})[0].raw,'二');
+ assert.deepEqual(numericFacts({type:'blank',question:'离地高度（米）分别是多少？',answer:['2.5','5']}).map(f=>f.raw),['2.5','5']);
+});
+test('误选电压表量程属于给定情境应用，保留两组电压数据',()=>{
+ const q={type:'single',question:'某人用电压表测灯泡电压，应选0~15V量程，但误选了0~3V量程，可能发生什么？',options:[{id:'A',text:'电压表可能损坏'}],answer:['A']};
+ assert.equal(classifyLearning(q).primary,'apply');assert.equal(classifyLearning(q).numericKind,'given');assert.deepEqual(numericFacts(q).map(f=>f.raw),['0~15V','0~3V']);
+});
