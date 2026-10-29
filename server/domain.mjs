@@ -1,3 +1,4 @@
+import {normalizeQuestionImages} from '../web/illustrations.js';
 import { randomUUID } from 'node:crypto';
 export const types=['single','multiple','judge','blank','essay'];
 export const typeLabels={single:'单选题',multiple:'多选题',judge:'判断题',blank:'填空题',essay:'简答题'};
@@ -21,7 +22,7 @@ export function normalizeQuestion(raw,index=0){
   if(options.length<2||options.length>12||options.some(o=>!o.text)||new Set(options.map(o=>o.id)).size!==options.length)throw Error(`第 ${index+1} 题选项无效`);
   if(answer.some(a=>!options.some(o=>o.id===a))||(type!=='multiple'&&answer.length!==1))throw Error(`第 ${index+1} 题答案与选项不匹配`);
  }
- return {id:raw.id??randomUUID(),type,question,options,answer,knowledgePoints:[...new Set((Array.isArray(raw.knowledgePoints)?raw.knowledgePoints:typeof raw.knowledgePoints==='string'?raw.knowledgePoints.split(/[，,;；\n]+/):[]).filter(x=>typeof x==='string').map(x=>x.trim().slice(0,120)).filter(Boolean))].slice(0,30),chapter:String(raw.chapter??raw['章节']??'默认章节').slice(0,100),explanation:String(raw.explanation??raw['解析']??''),answerSource:['original','ai','missing','user'].includes(raw.answerSource)?raw.answerSource:'original',needsReview:!!raw.needsReview,importNotes:Array.isArray(raw.importNotes)?raw.importNotes.map(String).slice(0,10):[],sourceQuote:String(raw.sourceQuote??'').slice(0,1200)};
+ return {id:raw.id??randomUUID(),type,question,options,answer,...(raw.images!==undefined?{images:normalizeQuestionImages(raw.images)}:{}),knowledgePoints:[...new Set((Array.isArray(raw.knowledgePoints)?raw.knowledgePoints:typeof raw.knowledgePoints==='string'?raw.knowledgePoints.split(/[，,;；\n]+/):[]).filter(x=>typeof x==='string').map(x=>x.trim().slice(0,120)).filter(Boolean))].slice(0,30),chapter:String(raw.chapter??raw['章节']??'默认章节').slice(0,100),explanation:String(raw.explanation??raw['解析']??''),answerSource:['original','ai','missing','user'].includes(raw.answerSource)?raw.answerSource:'original',needsReview:!!raw.needsReview,importNotes:Array.isArray(raw.importNotes)?raw.importNotes.map(String).slice(0,10):[],sourceQuote:String(raw.sourceQuote??'').slice(0,1200)};
 }
 export function validateAnswer(q,answer){
  if(!Array.isArray(answer)||answer.length>Math.max(100,q.answer.length)||answer.some(v=>typeof v!=='string'||v.length>12000)||JSON.stringify(answer).length>20000)throw Error('答案必须是长度受限的文字数组');

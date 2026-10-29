@@ -1,8 +1,16 @@
-# 掌心刷题 v0.19.5
+# 掌心刷题 v0.20.0
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.19.5 服务端发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.5)；安卓继续使用 [v0.19.4 安装包](https://github.com/wiseliang/palm-quiz/releases/tag/v0.19.4)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.20.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.20.0)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.20.0：Word 识图题与原图离线练习
+
+支持识图表中的题号、图片列与名称/答案列逐行提取，原图随题目保存，预览、练习、背题、专项回忆和考试结果均可查看并缩放，已下载题库可离线使用。JSON 导入导出保留 images（PNG/JPEG/WebP data URI）、答案来源和待核对标记；拒绝远程链接、SVG、格式伪造和超限图片。每题最多6图、单图2MiB、每题6MiB，单个Word图片合计24MiB。
+
+原卷空答案保留为待补候选，不拿题号或分值充当答案。本次附件的25道参考名称经人工辅助识图和资料比对整理，标记为AI参考、待核对；此功能本身不承诺自动生成所有图片答案。适用范围是带图片/名称表头的Word识图表，其他排版、PDF及独立图片仍须核对。私人题目与原图不纳入仓库。
+
+Android v0.20.0 / versionCode37，同签名覆盖安装。144项自动测试及新增识图浏览器回归覆盖原图保留、答案来源、确认拦截、背题、缩放和离线重开；真机安装和系统文件选择仍需设备验证。
 
 ## v0.19.5：实操评分表导入修复（服务端）
 

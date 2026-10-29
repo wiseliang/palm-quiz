@@ -43,3 +43,23 @@ export function illustrationSvg(value,identity='scene'){
 }
 export function validatePhotoRequest(v){if(!v||typeof v.query!=='string'||!v.query.trim()||v.query.length>140||/[\u0000-\u001f]/.test(v.query))throw Error('照片检索主题无效');return{...visualGuide(v),purpose:['exterior','internal','process','comparison'].includes(v.purpose)?v.purpose:'exterior',query:v.query.trim(),title:typeof v.title==='string'?v.title.slice(0,100):'现场/实物参考照片',caption:typeof v.caption==='string'?v.caption.slice(0,300):''};}
 export function photoRequests(text){const out=[];let seen=0;for(const m of String(text).matchAll(/```(diagram|photo)[ \t]*\r?\n([\s\S]*?)```/gi)){if(++seen>2)break;try{if(m[1].toLowerCase()!=='photo'||m[2].length>2000)continue;out.push(validatePhotoRequest(JSON.parse(m[2])));}catch{}}return out;}
+
+// Original question pictures are embedded in the offline bank. No remote URLs,
+// SVG/HTML or filesystem paths are accepted from imported documents/JSON.
+export function normalizeQuestionImages(value){
+ if(value===undefined||value===null)return[];
+ if(!Array.isArray(value)||value.length>6)throw Error('每道题最多6张原题图片');let total=0;
+ return value.map((item,i)=>{
+  const src=typeof item==='string'?item:item?.src,alt=typeof item==='object'?String(item.alt??'原题图片'): '原题图片';
+  if(typeof src!=='string'||src.length>2800000||!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src))throw Error('原题图片必须是受限大小的PNG/JPEG/WebP图片');
+  let data;try{data=atob(src.slice(src.indexOf(',')+1));}catch{throw Error('原题图片编码无效');}total+=data.length;
+  if(data.length>2*1024*1024||total>6*1024*1024)throw Error('原题图片过大，请压缩后导入');
+  const kind=src.slice(11,src.indexOf(';'));
+  if(!(kind==='png'&&data.startsWith('\x89PNG\r\n\x1a\n')||kind==='jpeg'&&data.charCodeAt(0)===255&&data.charCodeAt(1)===216&&data.charCodeAt(2)===255||kind==='webp'&&data.startsWith('RIFF')&&data.slice(8,12)==='WEBP'))throw Error('原题图片内容与格式不符');
+  return{src,alt:alt.slice(0,160)||'原题图片'};
+ });
+}
+export function renderQuestionImages(q){
+ let images;try{images=normalizeQuestionImages(q.images);}catch{return'<p class="hint error">原题图片无效，请重新导入核对。</p>';}
+ return images.length?`<div class="question-images">${images.map((p,i)=>`<figure><button type="button" data-action="zoom-question-image" aria-label="放大原题图片"><img src="${esc(p.src)}" alt="${esc(p.alt)}" decoding="async"></button><figcaption>原题图片${images.length>1?' '+(i+1):''} · 点击放大</figcaption></figure>`).join('')}</div>`:'';
+}

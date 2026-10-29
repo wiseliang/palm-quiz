@@ -35,6 +35,7 @@ jobs:
           node scripts/swipe-browser-test.mjs
           node scripts/math-browser-test.mjs
           node scripts/visuals-browser-test.mjs
+          node scripts/question-pictures-browser-test.mjs
           node scripts/memorize-browser-test.mjs
           node scripts/learning-browser-test.mjs
           node scripts/wrong-learning-browser-test.mjs

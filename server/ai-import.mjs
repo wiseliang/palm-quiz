@@ -2,7 +2,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {mkdirSync,writeFileSync,existsSync,renameSync} from 'node:fs';
 import {readFile,rm} from 'node:fs/promises';
 import path from 'node:path';
-import {extractDocument,recognizeFile} from './importer.mjs';
+import {extractDocument,recognizeFile,recognizeDocumentQuestions} from './importer.mjs';
 import {documentHeadings,semanticRanges,recognizeProcedureDocument,PROCEDURE_RECOGNITION_VERSION} from './document-structure.mjs';
 import {recognizeExtractedTables} from './structured-import.mjs';
 import {normalizeQuestion} from './domain.mjs';
@@ -119,7 +119,7 @@ export function registerAiImports(api,{db,codex,aiSettings,upload,dataDir,limit,
     const checkpointDir=path.join(dataDir,'import-pages',job.id);
     const doc=await extractDocument({originalname:job.filename,path:job.file_path},{checkpointDir,shouldStop:()=>stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='extracting',onProgress:progress=>{if(stopped)return;state.extraction=progress;run("UPDATE import_jobs SET state=?,updated=? WHERE id=? AND status='extracting'",JSON.stringify(state),Date.now(),job.id);}});
     if(doc.text.length>MAX_SOURCE)throw Error(`提取内容超过 ${sourceLimitLabel()}，请拆分资料或调整服务器上限`);if(doc.text.trim().length<3)throw Error('未提取到可用文字，请换用清晰图片或文字资料');
-    const procedure=recognizeProcedureDocument(doc.text);if(procedure){if(stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='extracting')return true;procedure.warnings.push(...doc.warnings);finishDirect(job,state,procedure);await rm(checkpointDir,{recursive:true,force:true});return true;}
+    const procedure=recognizeDocumentQuestions(doc);if(procedure){if(stopped||get('SELECT status FROM import_jobs WHERE id=?',job.id)?.status!=='extracting')return true;procedure.warnings=[...new Set([...procedure.warnings,...doc.warnings])];finishDirect(job,state,procedure);await rm(checkpointDir,{recursive:true,force:true});return true;}
     source=doc.text;state={...state,storageVersion:2,chunks:chunkRanges(source),answerKey:undefined,warnings:doc.warnings,questionCount:0};
     const saved=run("UPDATE import_jobs SET source=?,state=?,status='queued',updated=? WHERE id=? AND status='extracting'",source,JSON.stringify(state),Date.now(),job.id);if(!saved.changes)return true;expectedStatus='queued';
     // Keep the source file until the existing seven-day task cleanup.

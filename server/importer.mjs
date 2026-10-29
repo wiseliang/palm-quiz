@@ -1,3 +1,4 @@
+import {extractDocxPictures} from './docx-pictures.mjs';
 import {readXlsxTables} from './xlsx-reader.mjs';
 import mammoth from 'mammoth';
 import {promisify} from 'node:util';
@@ -26,7 +27,7 @@ export async function importFile(file){
  const ext=path.extname(file.originalname).toLowerCase();
  if(['.xlsx','.csv'].includes(ext))throw Object.assign(Error('未识别到题目列，请检查题干、答案或选项列，或选择自动识别使用 AI 辅助。'),{code:'STRUCTURE_NOT_RECOGNIZED'});
  if(!['.json','.txt','.docx','.pdf','.png','.jpg','.jpeg'].includes(ext))throw Error('支持 XLSX、CSV、DOCX、TXT、JSON、PDF、PNG、JPG；旧版 XLS/DOC 请先另存为新格式');
- const doc=await extractDocument(file);const procedure=recognizeProcedureDocument(doc.text);if(procedure){procedure.warnings.push(...doc.warnings);return procedure;}const raw=parseText(doc.text);if(!raw.length)throw Object.assign(Error('未识别到题目，请选择自动识别使用 AI 辅助。'),{code:'STRUCTURE_NOT_RECOGNIZED'});
+ const doc=await extractDocument(file);const procedure=recognizeDocumentQuestions(doc);if(procedure){procedure.warnings=[...new Set([...procedure.warnings,...doc.warnings])];return procedure;}const raw=parseText(doc.text);if(!raw.length)throw Object.assign(Error('未识别到题目，请选择自动识别使用 AI 辅助。'),{code:'STRUCTURE_NOT_RECOGNIZED'});
  return previewRows(raw,doc.warnings);
 }
 
@@ -47,7 +48,7 @@ export async function extractDocument(file,{onProgress=()=>{},shouldStop=()=>fal
   return {text:checkText(lines.join('\n')),warnings};
  }
 
- if(ext==='.docx'){const r=await mammoth.extractRawText({buffer:await buffer()});return {text:checkText(r.value),warnings:['Word 的图片、复杂公式可能无法转为文字，请核对识别结果。']};}
+ if(ext==='.docx'){const bytes=await buffer(),r=await mammoth.extractRawText({buffer:bytes}),pictures=await extractDocxPictures(bytes);return {text:checkText(r.value),...pictures,warnings:[...pictures.warnings,...(pictures.imageQuestions.length?['已按原表行提取识图题及原图；原卷空答案需要补充，图片与题号仍须核对。']:['Word 的复杂公式或非识图表格中的图片需核对。'])]};}
  if(!['.pdf','.png','.jpg','.jpeg'].includes(ext))throw Error('不支持的文件格式');
  const dir=await mkdtemp(path.join(os.tmpdir(),'palm-quiz-ai-'));
  try{
@@ -67,4 +68,10 @@ export async function extractDocument(file,{onProgress=()=>{},shouldStop=()=>fal
   }
   check();if(scanned)warnings.push(`PDF 中 ${scanned} 页使用 OCR 识别，请核对图表、公式和答案。`);return {text:chunks.join('\n'),warnings};
  }finally{await rm(dir,{recursive:true,force:true});}
+}
+
+export function recognizeDocumentQuestions(doc){
+ const base=recognizeProcedureDocument(doc.text);if(!doc.imageQuestions?.length)return base;
+ const names=new Set(doc.imageSections??[]),kept=(base?.candidates??[]).filter(q=>!names.has(q.question));
+ return previewRows([...kept,...doc.imageQuestions],[...(base?.warnings??[]).filter(w=>!w.includes('当前文字提取未包含')), ...(doc.warnings??[])],{kind:'docx-pictures',pictureQuestions:doc.imageQuestions.length,originalProjects:base?.recognition?.projects??null});
 }

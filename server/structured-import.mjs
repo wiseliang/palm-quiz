@@ -12,7 +12,7 @@ export function parseOptions(value){
  if(!matches.length)return [];return matches.map((m,i)=>({id:(m[1]??m[2]).toUpperCase(),text:text.slice(m.index+m[0].length,matches[i+1]?.index??text.length).trim()}));
 }
 function prepare(raw){
- const q={...raw,question:String(raw.question??'').trim(),explanation:String(raw.explanation??''),answerSource:'original'};
+ const q={...raw,question:String(raw.question??'').trim(),explanation:String(raw.explanation??''),answerSource:['original','ai','missing','user'].includes(raw.answerSource)?raw.answerSource:'original'};
  q.options=Array.isArray(raw.options)?raw.options:parseOptions(raw.options);
  if(!q.options.length)q.options='ABCDEFGHIJKL'.split('').filter(id=>String(raw[id]??'').trim()).map(id=>({id,text:String(raw[id]).trim()}));
  const explicit=String(raw.type??'').trim();q.type=typeMap[explicit]??(explicit||null);

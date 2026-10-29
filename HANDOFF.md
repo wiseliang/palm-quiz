@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前服务端 v0.19.5 / Android v0.19.4）
+# 掌心刷题交接（当前服务端 / Android v0.20.0）
 
 交接日期：2026-10-29。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -400,3 +400,11 @@ scripts/usability-browser-test.mjs进入CI第12组回归，test/attempt-time.tes
 PROCEDURE_RECOGNITION_VERSION=2使旧状态true重新路由；仅在用户重试或已有任务排队时处理，不扫描重写已完成题库。finishDirect保留原文件路径及已有警告。cleanup先按终态+updated截止条件删除任务，再移除文件，避免正在重试的任务被清理；关闭后不继续访问数据库。createApp.cleanupAiImports供隔离测试调用，不新增公开API。
 
 线上这次失败任务已在数据库备份后恢复为4个候选项目，3项完整文字内容及1项待补识图内容；未自动创建题库，也未改原答案。用户需核对或移除待补项后确认导入。该文件内容、恢复JSON及数据库均不得提交GitHub。
+
+## 2026-10-29 v0.20.0 识图题交接
+
+`server/docx-pictures.mjs` 从Mammoth生成的HTML识别带图片与答案名称列的Word表，逐行绑定原图、题号、原答案。`recognizeDocumentQuestions` 合并实操完整项目与识图行，替换旧的缺图占位项目；空答案候选保留。`normalizeQuestionImages` 同时用于导入与前端渲染，限制格式、签名、图片大小；题目JSON持久保存图片，离线下载无需额外图片请求。预览、练习、背题、专项、知识来源和考试结果复用 `renderQuestionImages`；点击打开独立缩放弹窗，不覆盖既有实物照片缩放规则。
+
+JSON直接导入保留answerSource，包含AI答案的提交须confirmAiAnswers，不再仅凭preview.mode判断。编辑沿用原题字段以保留images；AI说明不能标为原文解析。现有模型请求仍是文本，本版没有通用多模态自动补答案服务。私有附件的25图参考答案另行整理并带needsReview标记，不含在GitHub发布资产中。
+
+144项Node测试通过；新增scripts/question-pictures-browser-test.mjs纳入CI，与原有12组浏览器串行执行。APK v0.20.0/code37，需要覆盖安装才能使用内置新界面。使用旧版客户端无法显示新增原题图片。

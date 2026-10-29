@@ -1,3 +1,4 @@
+export {renderQuestionImages} from './illustrations.js';
 import {validateIllustration,illustrationSvg,validatePhotoRequest,visualGuide} from './illustrations.js';
 import {renderMathText} from './math.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
