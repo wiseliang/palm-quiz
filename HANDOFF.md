@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前服务端 / Android v0.20.0）
+# 掌心刷题交接（当前服务端 / Android v0.20.1）
 
 交接日期：2026-10-29。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -408,3 +408,9 @@ PROCEDURE_RECOGNITION_VERSION=2使旧状态true重新路由；仅在用户重试
 JSON直接导入保留answerSource，包含AI答案的提交须confirmAiAnswers，不再仅凭preview.mode判断。编辑沿用原题字段以保留images；AI说明不能标为原文解析。现有模型请求仍是文本，本版没有通用多模态自动补答案服务。私有附件的25图参考答案另行整理并带needsReview标记，不含在GitHub发布资产中。
 
 144项Node测试通过；新增scripts/question-pictures-browser-test.mjs纳入CI，与原有12组浏览器串行执行。APK v0.20.0/code37，需要覆盖安装才能使用内置新界面。使用旧版客户端无法显示新增原题图片。
+
+## 2026-10-29 v0.20.1 题库首页缓存兼容修复
+
+`homeView` 读取最近学习题号时对 questions 缺少校验，metadata-only缓存导致 findIndex 报错。新增 `hasDownloadedBank` / `bankQuestions` / `recentPosition`，首页、复习汇总、草稿恢复、离线标志、详情页和继续学习入口统一处理完整性。`openBank`拒绝不完整详情响应，保留原缓存；解析轮询跳过未下载完整的条目。学习队列、作答、草稿与进度不清理。
+
+扩展 `scripts/bank-cache-browser-test.mjs`：旧版本缺失questions可复现首页失败；修复后导航正常、不冒充已下载，下载失败保留进度，HTTP200但questions:null不污染缓存，联网重试恢复到原题。原有列表异常、离线、队列及账号切换场景继续运行。APK v0.20.1 / code38，使用原签名覆盖安装。

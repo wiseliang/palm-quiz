@@ -1,8 +1,14 @@
-# 掌心刷题 v0.20.0
+# 掌心刷题 v0.20.1
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.20.0 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.20.0)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.20.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.20.1)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.20.1：点击题库时 findIndex 报错修复
+
+首页最近学习位置曾只判断缓存对象存在，没有判断 questions 是否已下载，导致缺失题目列表时点击底栏题库报错。现在统一验证完整题库：位置未下载显示“学习位置待同步”，复习汇总忽略不完整条目，不把仅有元数据的缓存标记为已下载；题库详情提供重新下载，拒绝不完整的HTTP200响应，继续学习须在题目完整后恢复。保留本机作答、进度和待同步队列，不需要清除应用数据。
+
+浏览器回归先用旧版本复现，再检查缺少questions、下载失败、HTTP200但questions为空、重新下载恢复进度及既有账号隔离。Android v0.20.1 / versionCode38，原签名覆盖安装；客户端内置界面需更新APK才能生效。
 
 ## v0.20.0：Word 识图题与原图离线练习
 
