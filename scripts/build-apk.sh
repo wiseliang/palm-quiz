@@ -27,5 +27,5 @@ zipalign -f 4 "$BUILD_DIR/unsigned.apk" "$BUILD_DIR/aligned.apk"
 apksigner sign --ks "$SIGNING_DIR/release.jks" --ks-key-alias palm-quiz --ks-pass env:PALM_KEYSTORE_PASSWORD --key-pass env:PALM_KEYSTORE_PASSWORD --out "$BUILD_DIR/palm-quiz.apk" "$BUILD_DIR/aligned.apk"
 apksigner verify --verbose "$BUILD_DIR/palm-quiz.apk"
 mkdir -p "$OUTPUT_DIR"
-cp "$BUILD_DIR/palm-quiz.apk" "$OUTPUT_DIR/掌心刷题_v0.20.1.apk"
-echo '安装包已生成：掌心刷题_v0.20.1.apk'
+cp "$BUILD_DIR/palm-quiz.apk" "$OUTPUT_DIR/掌心刷题_v0.20.2.apk"
+echo '安装包已生成：掌心刷题_v0.20.2.apk'

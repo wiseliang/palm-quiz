@@ -1,4 +1,4 @@
-# 掌心刷题交接（当前服务端 / Android v0.20.1）
+# 掌心刷题交接（当前服务端 / Android v0.20.2）
 
 交接日期：2026-10-29。交付目标：安卓刷题应用的分类练习、章节知识点系统讲解、持续追问，以及可接手开发的源码与说明。
 
@@ -414,3 +414,9 @@ JSON直接导入保留answerSource，包含AI答案的提交须confirmAiAnswers�
 `homeView` 读取最近学习题号时对 questions 缺少校验，metadata-only缓存导致 findIndex 报错。新增 `hasDownloadedBank` / `bankQuestions` / `recentPosition`，首页、复习汇总、草稿恢复、离线标志、详情页和继续学习入口统一处理完整性。`openBank`拒绝不完整详情响应，保留原缓存；解析轮询跳过未下载完整的条目。学习队列、作答、草稿与进度不清理。
 
 扩展 `scripts/bank-cache-browser-test.mjs`：旧版本缺失questions可复现首页失败；修复后导航正常、不冒充已下载，下载失败保留进度，HTTP200但questions:null不污染缓存，联网重试恢复到原题。原有列表异常、离线、队列及账号切换场景继续运行。APK v0.20.1 / code38，使用原签名覆盖安装。
+
+## 2026-10-29 v0.20.2 解析区横滑
+
+`prepareQuestionStage` 以前根据含有math元素整体排除段落，短公式旁的正文也因touch-action默认值导致原生取消pointer手势。现在检测实际横滚及子控件，安全文本/短公式/卡片/标题设置pan-y pinch-zoom；含横滚子节点的祖先不限制pan-x，直接文本节点用swipe-text包装并设为inline-block，普通inline span的touch-action不能提供有效原生手势限制。字体加载完成及resize后重算。不能给question-stage整体设置pan-y，否则会禁用后代长公式原生横滚。
+
+`scripts/swipe-browser-test.mjs` 增加真实触屏原解析短公式、AI混合正文、标题与原生长公式横滚场景；保留文字选择、可编辑输入、按钮、考试、动画及低动态效果检查。参见docs/刷题方式分析与改进.md；其中统一入口、背题评分迁移、到期复习调度等尚为建议，不应描述为已实现。APK v0.20.2 / code39。

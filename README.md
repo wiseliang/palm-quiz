@@ -1,8 +1,14 @@
-# 掌心刷题 v0.20.1
+# 掌心刷题 v0.20.2
 
-源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.20.1 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.20.1)。
+源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.20.2 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.20.2)。
 
 供自己与朋友使用的 Android 刷题应用。客户端是内置离线资源的 Android WebView，后端为 Node.js / Express / SQLite；AI 使用服务器已有的 Codex App Server 登录与模型设置。无需为客户端配置密钥。
+
+## v0.20.2：答题后解析区域滑动修复
+
+原先段落只要含任意公式便不启用触屏切题，导致短公式旁正文、解析标题等区域出现横滑失效。现在按实际横向溢出区分：普通解析、短公式与安全卡片支持切题，超宽公式仍原生横向滚动；长公式两侧的直接文本单独作为可滑区域。字体加载与窗口变化后重新检查，保留选字、输入、按钮、动画及边界规则。
+
+浏览器以CDP触屏事件验证含短公式原解析、混合AI正文、解析标题与超宽公式横滚；旧版本同用例失败。本次另提供[刷题方式分析与改进](docs/刷题方式分析与改进.md)，模式整合与复习计划均为建议，尚未调整现有学习记录。APK v0.20.2 / code39，覆盖安装生效。
 
 ## v0.20.1：点击题库时 findIndex 报错修复
 

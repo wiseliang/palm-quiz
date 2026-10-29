@@ -41,3 +41,6 @@
 .page-chat{overflow-anchor:none}.photo-open{height:clamp(180px,58vw,360px)}.photo-open img{height:100%;max-height:none}.photo-open .photo-load-state{position:absolute;inset:0;display:grid;place-items:center}.photo-open .photo-load-state[hidden]{display:none}
 
 .question-images{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.question-images figure{margin:0;max-width:100%}.question-images button{padding:12px;background:#fff;border:1px solid var(--line,#ddd);border-radius:12px;display:block;max-width:100%}.question-images img{display:block;max-width:100%;width:auto;height:auto;min-width:120px;max-height:300px;object-fit:contain}.question-images figcaption{font-size:12px;color:var(--muted,#777);margin-top:6px}.question-picture-viewer .photo-zoom-scroll img{width:100%;max-width:none;height:auto;object-fit:contain}
+/* touch-action does not apply to non-replaced inline spans. Keep prose next to
+   a scrollable formula touchable without restricting the formula's parent. */
+.question-stage .swipe-text{display:inline-block;max-width:100%;vertical-align:baseline}
