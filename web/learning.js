@@ -30,4 +30,25 @@ export function maskNumeric(text){const raw=String(text);if(/^[一二三四五�
 export function recallPoints(q){return answerText(q).split(/[；;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,16);}
 export function nextReview(level,now){return now+({weak:10*60000,unsure:86400000,known:7*86400000}[level]??86400000);}
 
-export function wrongLearningQuestions(qs,records){const recent=new Map();for(const r of records){const old=recent.get(r.question_id);if(!old||compareAttempts(r,old)>0)recent.set(r.question_id,r);}return qs.filter(q=>recent.get(q.id)?.result?.correct===false);}
+// A correct retry keeps the historical mistake until two distinct China dates pass.
+// Manual wrong-review ratings are independent of specialty recall ratings.
+export function wrongReviewStates(records,ratings={}){
+ const unique=new Map(),anonymous=[];
+ for(const r of records??[])if(r?.question_id&&Number.isFinite(r.created)){if(r.id)unique.set(r.id,r);else anonymous.push(r);}
+ const states=new Map();
+ for(const r of [...unique.values(),...anonymous].sort(compareAttempts)){
+  if(r.result?.correct!==true&&r.result?.correct!==false)continue;
+  let s=states.get(r.question_id);
+  if(r.result.correct===false){s={questionId:r.question_id,bankId:r.bankId,lastWrong:r,correctAttempts:[]};states.set(r.question_id,s);}
+  else if(s){const day=new Date(r.created+8*3600000).toISOString().slice(0,10),i=s.correctAttempts.findIndex(a=>a.day===day);const value={...r,day};if(i<0)s.correctAttempts.push(value);else s.correctAttempts[i]=value;}
+ }
+ for(const s of states.values()){
+  const rating=ratings[s.questionId],active=rating&&rating.reviewed>s.lastWrong.created;
+  const successes=active&&rating.level==='weak'?s.correctAttempts.filter(a=>a.created>rating.reviewed):s.correctAttempts;
+  s.correctDays=successes.length;s.status=active&&rating.level==='known'||s.correctDays>=2?'mastered':'pending';
+  s.manual=!!(active&&rating.level==='known');
+ }
+ return states;
+}
+export function wrongReviewHistory(records){return [...wrongReviewStates(records).values()].flatMap(s=>[s.lastWrong,...s.correctAttempts].map(r=>({id:r.id,question_id:r.question_id,bankId:r.bankId,created:r.created,result:{correct:r.result.correct}})));}
+export function wrongLearningQuestions(qs,records,ratings={},status='pending'){const states=wrongReviewStates(records,ratings);return qs.filter(q=>{const s=states.get(q.id);return s&&(status==='all'||s.status===status);});}

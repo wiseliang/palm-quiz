@@ -44,3 +44,5 @@
 /* touch-action does not apply to non-replaced inline spans. Keep prose next to
    a scrollable formula touchable without restricting the formula's parent. */
 .question-stage .swipe-text{display:inline-block;max-width:100%;vertical-align:baseline}
+
+.wrong-review-state{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.wrong-review-state p{flex-basis:100%;margin:0}.wrong-review-state small{color:var(--muted)}
