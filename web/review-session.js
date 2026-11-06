@@ -24,3 +24,15 @@ export function recoverReviewAttempts(round,records,queue){
  for(const row of round?.pendingAttempts??[]){if(!row||!ids.has(row.id)||typeof row.questionId!=='string'||!Array.isArray(row.answer)||!row.result||!Number.isFinite(row.created))continue;const i=nextRecords.findIndex(r=>r.id===row.id),j=nextQueue.findIndex(r=>r.id===row.id);if(i<0){nextRecords.push(row);if(j<0)nextQueue.push(row);}else if(JSON.stringify(nextRecords[i].result)!==JSON.stringify(row.result)){nextRecords[i]=row;if(j<0)nextQueue.push(row);else nextQueue[j]=row;}}
  return {records:nextRecords,queue:nextQueue};
 }
+
+export const questionRevision=q=>revision(q);
+// Preserve input, but do not present an obsolete result as a new answer check.
+export function restorePracticeDraft(draft,questions,score){
+ const answers={},results={},recordIds={},changed=[];
+ for(const q of questions){const answer=draft?.answers?.[q.id];if(answer)answers[q.id]=[...answer];const old=draft?.results?.[q.id],known=draft?.questionVersions?.[q.id];let stale=!!known&&known!==revision(q);
+  if(!known&&old&&q.type!=='essay'&&score)stale=score(q,answer??[]).correct!==old.correct;
+  if(answer&&['single','multiple','judge'].includes(q.type)&&answer.some(id=>!q.options?.some(o=>o.id===id))){stale=true;answers[q.id]=[];}
+  if(stale){changed.push(q.id);continue;}if(old)results[q.id]=old;if(draft?.recordIds?.[q.id])recordIds[q.id]=draft.recordIds[q.id];
+ }
+ return {answers,results,recordIds,changed,questionVersions:Object.fromEntries(questions.map(q=>[q.id,revision(q)]))};
+}
