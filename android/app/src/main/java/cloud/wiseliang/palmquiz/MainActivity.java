@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
 
  private ValueCallback<Uri[]> chooser;
  private static final String HOST="wiseliang.cloud", PREFIX="/palm-quiz/";
- private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","app.js","diagrams.js","ui.js","study.js","learning.js","learning-view.js","quote.js","math.js","illustrations.js","vendor/katex/katex.mjs","vendor/katex/katex.min.css","brand.svg","fonts/Manrope-VF.ttf","style.css","import-template.csv"));
+ private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","app.js","diagrams.js","ui.js","study.js","learning.js","review-session.js","learning-view.js","quote.js","math.js","illustrations.js","vendor/katex/katex.mjs","vendor/katex/katex.min.css","brand.svg","fonts/Manrope-VF.ttf","style.css","import-template.csv"));
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
   if(Build.VERSION.SDK_INT>=33)registerReceiver(downloadComplete,new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),Context.RECEIVER_EXPORTED);else registerReceiver(downloadComplete,new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));

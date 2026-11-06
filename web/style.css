@@ -46,3 +46,6 @@
 .question-stage .swipe-text{display:inline-block;max-width:100%;vertical-align:baseline}
 
 .wrong-review-state{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.wrong-review-state p{flex-basis:100%;margin:0}.wrong-review-state small{color:var(--muted)}
+
+.review-round-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0 18px}.review-round-toolbar strong{display:block;font-size:14px}.review-round-toolbar small{display:block;color:var(--muted);margin-top:4px}.review-resume h3{margin:10px 0;line-height:1.6}
+.review-round-toolbar>div{min-width:0;flex:1 1 180px}.review-round-toolbar small{overflow-wrap:anywhere}
