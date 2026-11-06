@@ -462,3 +462,9 @@ openBank返回当前导航是否仍有效；普通续做、考试记录/详情�
 参考答案和考试作答展示实际选项/正确错误。简答本次自评用未答出/部分答出/完整答出，保持原0/0.5/1分值。首页正确率仅以已评分作答为分母，未评分显示—，待自评单列。导入预览在当前会话可返回，注销清空；本轮没有实现跨重开预览草稿持久化。
 
 新增scripts/user-logic-browser-test.mjs，覆盖12个用户场景并加入CI；新增普通草稿版本恢复测试，总156项Node测试。使用临时合成数据，不改生产题库或评分记录。检查报告明确指出考试快照和导入草稿持久化的结构性缺口；不要将后续建议描述为已实现。APK v0.20.6/code43，原签名；无表结构迁移。历史固定4521端口的browser-test.mjs依赖外部开发服务，不计入本轮隔离验收。
+
+## v0.20.7：wrongHistory 异常修复
+
+截图显示重练提交时 `wrongHistory is not iterable`。所有赋值路径检查发现 syncNow 对缺失/非数组 wrongHistory 回退 server.attempts，但未先校验 attempts；异常200响应可能把历史赋为对象/undefined，随后 filter 抛错留下污染状态。现于任何记录状态写入前验证 attempts/favorites 和必需记录字段，异常时保留本机数据并显示可读同步错误；兼容旧服务未返回 wrongHistory 时回退有效 attempts。wrongStates/wrongQuestions 消费端和本机 records 恢复增加数组保护。未修改历史题库、作答或服务端数据结构。截图不足以认定实际异常响应来源。
+
+review-resume-browser-test 新增注入 `{wrongHistory:{},attempts:{},favorites:[]}` 的回归场景，校验同步失败提示、草稿与固定题序、继续提交、改答、暂停、离线续做及后续同步；原有断言计数相应增加一条真实新作答。APK v0.20.7/code44。
