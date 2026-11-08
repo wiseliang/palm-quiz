@@ -468,3 +468,11 @@ openBank返回当前导航是否仍有效；普通续做、考试记录/详情�
 截图显示重练提交时 `wrongHistory is not iterable`。所有赋值路径检查发现 syncNow 对缺失/非数组 wrongHistory 回退 server.attempts，但未先校验 attempts；异常200响应可能把历史赋为对象/undefined，随后 filter 抛错留下污染状态。现于任何记录状态写入前验证 attempts/favorites 和必需记录字段，异常时保留本机数据并显示可读同步错误；兼容旧服务未返回 wrongHistory 时回退有效 attempts。wrongStates/wrongQuestions 消费端和本机 records 恢复增加数组保护。未修改历史题库、作答或服务端数据结构。截图不足以认定实际异常响应来源。
 
 review-resume-browser-test 新增注入 `{wrongHistory:{},attempts:{},favorites:[]}` 的回归场景，校验同步失败提示、草稿与固定题序、继续提交、改答、暂停、离线续做及后续同步；原有断言计数相应增加一条真实新作答。APK v0.20.7/code44。
+
+## v0.20.8：分题型考试数量
+
+POST /exams 新增可选 typeCounts 对象，支持 single/multiple/judge/blank/essay 五类计数；只接受0至100整数，未指定为0，总量1至100。server/exam-plan.mjs 校验题量并分池 Fisher–Yates 抽样、合并后打乱，无替补题型、无重复、无静默裁剪；校验失败返回400且不写考试记录。未提供 typeCounts 保留旧 count 逻辑，已创建考试题目ID与评分逻辑不变；无数据库迁移。
+
+客户端考试设置显示各题型可用数与独立数量、0不抽取、无题型禁用、实时总数和总量约束。默认优先单选10题及判断补至20题，不足再按题型可用量补齐默认值；默认最多20题，用户可以自行调整。创建时发送完整 typeCounts，旧APK继续可用总量组卷，新功能需安装 v0.20.8/code45。
+
+新增 test/exam-plan.test.mjs 和 scripts/exam-counts-browser-test.mjs，覆盖精确题型、纯判断、缺题型禁用、总量约束、非法计数、题量不足不建卷、交卷评分、旧请求兼容、窄屏，CI运行新浏览器脚本。自动测试159项通过。生产仅备份后部署代码，不改已有题库、作答及考试。
