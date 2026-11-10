@@ -49,3 +49,5 @@
 
 .review-round-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0 18px}.review-round-toolbar strong{display:block;font-size:14px}.review-round-toolbar small{display:block;color:var(--muted);margin-top:4px}.review-resume h3{margin:10px 0;line-height:1.6}
 .review-round-toolbar>div{min-width:0;flex:1 1 180px}.review-round-toolbar small{overflow-wrap:anywhere}
+/* Account management follows the existing app layout and touch targets. */
+.account-row{display:block;width:100%;text-align:left;cursor:pointer;border:0}.account-row .hint{margin:12px 0}.account-link{color:var(--accent,#a44f39);font-size:13px}.account-detail h2,.account-row strong{overflow-wrap:anywhere}.account-row .row{gap:12px;flex-wrap:wrap}.account-list{display:grid;gap:12px}.account-row:hover{background:#eee9dd}.account-row:focus-visible{outline:3px solid #a44f39;outline-offset:3px}.page-accounts input{max-width:100%}.page-accounts .tag{white-space:normal}.page-accounts .card{min-width:0}

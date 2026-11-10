@@ -1,3 +1,4 @@
+import {registerAccounts} from './accounts.mjs';
 import {registerReleases} from './releases.mjs';
 import {selectExamQuestions} from './exam-plan.mjs';
 import {wrongReviewHistory} from '../web/learning.js';
@@ -49,17 +50,10 @@ export function createApp({dataDir=process.env.DATA_DIR??path.join(root,'data'),
  const api=express.Router();app.use('/api',api);
  const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args);
  const rates=new Map();function limit(key,n,ms){let r=rates.get(key);if(!r||r.until<Date.now()){r={n:0,until:Date.now()+ms};rates.set(key,r);}if(++r.n>n)throw fail(429,'请求过于频繁，请稍后再试');if(rates.size>5000)for(const[k,v]of rates)if(v.until<Date.now())rates.delete(k);}
- api.get('/health',(_req,res)=>res.json({ok:true,version:'0.20.11'}));
- api.post('/login',(req,res)=>{limit('login:'+req.ip,15,600000);const{username,password}=req.body??{};if(typeof username!=='string'||typeof password!=='string'||password.length>200)throw fail(400,'账号或密码格式无效');const u=get('SELECT * FROM users WHERE username=?',username);if(!u||!verify(password,u.password))throw fail(401,'账号或密码错误');const token=randomBytes(32).toString('base64url');run('INSERT INTO sessions VALUES(?,?,?)',hash(token),u.id,Date.now()+30*86400000);res.json({token,user:{id:u.id,username:u.username,role:u.role}});});
- api.use((req,_res,next)=>{const token=(req.headers.authorization??'').replace(/^Bearer /,'');const u=get('SELECT u.id,u.username,u.role FROM sessions s JOIN users u ON s.user_id=u.id WHERE s.token=? AND s.expires>?',hash(token),Date.now());if(!u)return next(fail(401,'请先登录'));req.user=u;next();});
+ api.get('/health',(_req,res)=>res.json({ok:true,version:'0.20.12'}));
+ registerAccounts(api,{db,hash,encode,verify,fail,limit});
  const aiSettings=registerAiSettings(api,{db,codex,fail});
  api.get('/import-limits',(_req,res)=>res.json(IMPORT_LIMITS));
- api.get('/me',(req,res)=>res.json(req.user));
- api.post('/logout',(req,res)=>{run('DELETE FROM sessions WHERE token=?',hash((req.headers.authorization??'').replace(/^Bearer /,'')));res.json({ok:true});});
- api.post('/password',(req,res)=>{const{current,password}=req.body??{};const u=get('SELECT * FROM users WHERE id=?',req.user.id);if(typeof current!=='string'||current.length>200||!verify(current,u.password))throw fail(400,'原密码错误');if(typeof password!=='string'||password.length<8||password.length>128)throw fail(400,'新密码需为 8–128 位');run('UPDATE users SET password=? WHERE id=?',encode(password),u.id);run('DELETE FROM sessions WHERE user_id=? AND token<>?',u.id,hash((req.headers.authorization??'').replace(/^Bearer /,'')));res.json({ok:true});});
- const admin=(req,_res,next)=>req.user.role==='admin'?next():next(fail(403,'仅管理员可操作'));
- api.get('/users',admin,(_req,res)=>res.json(all('SELECT id,username,role,created FROM users')));
- api.post('/users',admin,(req,res)=>{let{username,password}=req.body??{};if(typeof username!=='string'||!/^.{2,30}$/.test(username)||typeof password!=='string'||password.length<8||password.length>128)throw fail(400,'账号 2–30 字，密码 8–128 位');if(get('SELECT 1 FROM users WHERE username=?',username))throw fail(409,'账号已存在');run('INSERT INTO users VALUES(?,?,?,?,?)',randomUUID(),username,encode(password),'user',Date.now());res.json({ok:true});});
  const bank=(id,u,write=false)=>{const b=get('SELECT * FROM banks WHERE id=?',id);if(!b||((write||!b.shared)&&b.owner!==u.id))throw fail(404,'题库不存在或无权访问');return b;};
  const question=(id,u)=>{const q=get('SELECT q.* FROM questions q JOIN banks b ON b.id=q.bank_id WHERE q.id=? AND (b.owner=? OR b.shared=1)',id,u.id);if(!q)throw fail(404,'题目不存在或无权访问');return {...q,...JSON.parse(q.data),analysis:q.analysis?JSON.parse(q.analysis):null};};
  function questions(id,u){bank(id,u);return all('SELECT * FROM questions WHERE bank_id=? ORDER BY rowid',id).map(q=>({...JSON.parse(q.data),bankId:id,analysis:q.analysis?JSON.parse(q.analysis):null,status:q.status,error:q.error}));}

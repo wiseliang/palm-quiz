@@ -30,6 +30,7 @@ jobs:
         run: node --input-type=module -e "import {chromium} from 'playwright-core'; console.log('PALM_CHROME_BIN='+chromium.executablePath())" >> "$GITHUB_ENV"
       - name: 关键交互回归（隔离数据，不调用真实AI）
         run: |
+          node scripts/accounts-browser-test.mjs
           node scripts/release-browser-test.mjs
           node scripts/exam-wrong-browser-test.mjs
           node scripts/exam-counts-browser-test.mjs
