@@ -1,4 +1,6 @@
-# 掌心刷题 v0.20.2
+# 掌心刷题
+
+[下载与图文操作指南](https://wiseliang.cloud/palm-quiz/release/) · [最新Android安装包](https://wiseliang.cloud/palm-quiz/release/latest.apk) · [网页版](https://wiseliang.cloud/palm-quiz/)
 
 源码仓库：[wiseliang/palm-quiz](https://github.com/wiseliang/palm-quiz)（私有）；[v0.20.2 安装包与发布说明](https://github.com/wiseliang/palm-quiz/releases/tag/v0.20.2)。
 
@@ -434,3 +436,7 @@ v0.14.0提交e942608的仓库检查在npm audit --audit-level=moderate失败；�
 真实模型验收：捕获的压力表详图包含69个图形元素、5个关键部件和5步读图说明；修复粗曲线表示管壁时被旧线宽上限12拒绝的问题，允许受限的粗线绘制。已将真实输出加入回归样例，并回放验证完整图、部件高亮与答案对应显示。
 
 现库实测：3个现有题库共956题均完成两轮真实模型审核，最终746题通过判据、210题待确认；通过者中285题的主类或数字用途与旧规则不同，此数不作为已证明的错误数或准确率。已按当前内容摘要写回题库所有者的个人机器分类，跳过人工及较新有效结果；原题答案、作答与掌握记录不变。完整逐题依据与待确认原因仅保存为私有交付文件，未将题库数据提交GitHub。
+
+## 发布网页维护
+
+正式入口固定为 https://wiseliang.cloud/palm-quiz/release/ ，公开提供最新版APK、安装说明和五类实际操作指南；截图使用隔离演示题库。版本信息和更新记录从发布元数据读取。构建APK后默认发布；更新流程、图片重拍及签名校验见[发布页设计与维护](docs/发布页设计与维护.md)。

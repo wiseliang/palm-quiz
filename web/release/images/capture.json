@@ -1,0 +1,18 @@
+{
+  "appVersion": "0.20.11",
+  "captured": "2026-11-10",
+  "source": "独立演示题库的真实界面截图，未使用用户数据",
+  "screens": [
+    "login",
+    "home",
+    "import",
+    "practice",
+    "answer",
+    "specialty",
+    "exam-settings",
+    "exam-history",
+    "exam-result",
+    "review",
+    "chat"
+  ]
+}

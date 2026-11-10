@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.mjs",
+    "release:publish": "node scripts/publish-apk.mjs",
+    "release:screenshots": "node scripts/capture-release-guide.mjs",
     "test": "node --test --test-concurrency=2 test/*.test.mjs"
   },
   "dependencies": {

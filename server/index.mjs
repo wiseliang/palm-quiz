@@ -1,3 +1,4 @@
+import {registerReleases} from './releases.mjs';
 import {selectExamQuestions} from './exam-plan.mjs';
 import {wrongReviewHistory} from '../web/learning.js';
 import {registerBankStudy} from './bank-study.mjs';
@@ -28,7 +29,7 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
 const encode=p=>{const salt=randomBytes(16).toString('hex');return salt+':'+scryptSync(p,salt,32).toString('hex');};
 const verify=(p,v)=>{try{let[s,h]=v.split(':');return timingSafeEqual(Buffer.from(h,'hex'),scryptSync(p,s,32));}catch{return false;}};
 const fail=(status,message)=>Object.assign(Error(message),{status});
-export function createApp({dataDir=process.env.DATA_DIR??path.join(root,'data'),ai,worker=true,adminPassword=process.env.ADMIN_PASSWORD,analysisBatchSize=worker?4:1,photoProvider,mediaCache}={}){
+export function createApp({dataDir=process.env.DATA_DIR??path.join(root,'data'),ai,worker=true,adminPassword=process.env.ADMIN_PASSWORD,analysisBatchSize=worker?4:1,photoProvider,mediaCache,releaseDir}={}){
  const db=openDb(dataDir),app=express();
  const aiHome=path.join(dataDir,'codex-home');mkdirSync(aiHome,{recursive:true,mode:0o700});
  const authPath='/home/codex/.codex/auth.json';if(existsSync(authPath)&&!existsSync(path.join(aiHome,'auth.json')))symlinkSync(authPath,path.join(aiHome,'auth.json'));
@@ -44,6 +45,7 @@ export function createApp({dataDir=process.env.DATA_DIR??path.join(root,'data'),
  db.exec("UPDATE questions SET status='pending' WHERE status='running'");
  app.disable('x-powered-by');app.set('trust proxy','loopback');app.use(express.json({limit:IMPORT_LIMITS.maxJsonBytes}));
  app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'"});next();});
+ registerReleases(app,{releaseDir});
  const api=express.Router();app.use('/api',api);
  const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args);
  const rates=new Map();function limit(key,n,ms){let r=rates.get(key);if(!r||r.until<Date.now()){r={n:0,until:Date.now()+ms};rates.set(key,r);}if(++r.n>n)throw fail(429,'请求过于频繁，请稍后再试');if(rates.size>5000)for(const[k,v]of rates)if(v.until<Date.now())rates.delete(k);}

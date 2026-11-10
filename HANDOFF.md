@@ -504,3 +504,13 @@ learningCardView 根据原题型区分：single/multiple/judge 展示原题全�
 全量答案sourceQuote/answerConfirmation记录本次源文件SHA、行号与答案；异议题explanation先明确当前按附件判分，再区分原始说明和历史专业意见。17道改答题清除失效AI解析并设skipped，不自动发起重新生成。未改题目ID、选项、历史作答/考试、收藏、分类/评级及其他题库。旧成绩不追溯重算，后续新作答按本次答案。更新后联网刷新题库即可，无需换APK。
 
 私有目录保存写入前备份、源映射、计划、事务验证与全量核对脚本；用户附件、题目明细、数据备份及输出表均不入Git。数据库副本预演及页面烟测通过，正式事务逐表哈希验证历史数据未改变；Node/ExcelJS及独立Python直接读取Excel XML两条路径确认936题全部与源单元格一致。用户下载明细已保存至outbox，含17道改答、45道提示、936题完整前后对照。
+
+## 2026-11-10：官方发布网页
+
+应用现有域名下新增 `/palm-quiz/release/` 公开下载与图文操作指南，按用户指定 frontend-design 技能设计。保留应用图标与赭红品牌，采用纸白/灰绿、真实界面图与可切换的操作场景，覆盖安装登录/导入、刷题、专项、模拟考试/考试记录/考后重练、错题暂停续做、AI追问。11张图片通过 capture-release-guide 在临时演示数据中重拍，未使用用户生产数据。页面手机/平板/桌面适配、支持图片放大和键盘操作。
+
+server/releases.mjs仅公开latest.json、latest.apk及严格限定文件名的固定版本APK，其他API仍需登录。APK目录在仓库外，默认 `/home/codex/.local/share/palm-quiz-releases`，可用PALM_RELEASE_DIR覆盖。新版本元数据原子切换，固定版本支持Range续传。publish-apk验证实际包名/版本/最低Android要求、APK签名及既有签名一致性、SHA-256；拒绝同版不同字节替换及版本倒退。发布页当前提供正式v0.20.11/code48包，应用无变更，无需为网页重新发布APK。
+
+后续维护写入仓库AGENTS.md及docs/发布页设计与维护.md。构建脚本动态读取package.json版本、排除release网页资源，构建后默认执行发布器；PALM_PUBLISH_RELEASE=0只构建。notes.json维护更新记录，应用操作改变时重拍配图并修订release.js的指南内容。新增发布路由/元数据解析测试及release-browser-test，CI包含浏览器验证。公网实际下载与原正式APK哈希一致、签名有效，私有API保护不变；操作图与页面源码入Git，APK及备份不入Git。
+
+本轮最终验证：162项自动测试通过，发布页浏览器覆盖320/375/768/1440宽度、场景图切换、键盘导航、放大关闭、下载文件名与字节、缺包提示。公网用真实APK完成浏览器下载、签名和SHA-256核验及Range续传测试。下载路由针对仓库外隐藏目录显式允许读取受限APK路径，测试同样使用隐藏目录以覆盖部署环境；包名/版本/最低Android版本解析覆盖新旧aapt格式。
