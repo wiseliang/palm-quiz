@@ -1,3 +1,4 @@
+import {registerSchoolMemory} from './school-memory.mjs';
 import {registerAccounts} from './accounts.mjs';
 import {registerReleases} from './releases.mjs';
 import {selectExamQuestions} from './exam-plan.mjs';
@@ -47,10 +48,11 @@ export function createApp({dataDir=process.env.DATA_DIR??path.join(root,'data'),
  app.disable('x-powered-by');app.set('trust proxy','loopback');app.use(express.json({limit:IMPORT_LIMITS.maxJsonBytes}));
  app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'"});next();});
  registerReleases(app,{releaseDir});
+ registerSchoolMemory(app,{db});
  const api=express.Router();app.use('/api',api);
  const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args);
  const rates=new Map();function limit(key,n,ms){let r=rates.get(key);if(!r||r.until<Date.now()){r={n:0,until:Date.now()+ms};rates.set(key,r);}if(++r.n>n)throw fail(429,'请求过于频繁，请稍后再试');if(rates.size>5000)for(const[k,v]of rates)if(v.until<Date.now())rates.delete(k);}
- api.get('/health',(_req,res)=>res.json({ok:true,version:'0.20.12'}));
+ api.get('/health',(_req,res)=>res.json({ok:true,version:'0.21.0'}));
  registerAccounts(api,{db,hash,encode,verify,fail,limit});
  const aiSettings=registerAiSettings(api,{db,codex,fail});
  api.get('/import-limits',(_req,res)=>res.json(IMPORT_LIMITS));
